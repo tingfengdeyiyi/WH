@@ -67,7 +67,7 @@
   <div class="meta">
     <b>机型/版本：</b>NcStudio 15.570.429 · Setup-Generic_X1X2YZ1Z2 · 控制器 LD21E + EX31A · 现场 <code>C:\Program Files\Weihong\NcStudio</code> + <code>D:\Weihong\NcStudio</code><br>
     <b>检查日期：</b>2026-12-23 &nbsp;|&nbsp; <b>检查方式：</b>只读；未修改任何文件（本清单为新增文档，存于 WH 仓库 <code>docs\</code>）<br>
-    <b>检查范围：</b>NcStudioRepo（全部 46 个入库文件，不含 .git）· WH（空骨架，5 个 <code>.gitkeep</code>）· <code>/data/user/resources</code>（2 份团队知识库）<br>
+    <b>检查范围：</b>NcStudioRepo（全部 46 个入库文件，不含 .git）· WH（空骨架，5 个 <code>.gitkeep</code>）· <code>/data/user/resources</code>（2 份团队知识库）· 用户补入的打印机 15 芯接口定义与《SE动作流程说明》（见第二节原文）<br>
     <b>优先级口径：</b>沿用软件自带逻辑优先；只有交付确实必须改的才列「必须改」
   </div>
 </header>
@@ -83,20 +83,214 @@
     <span><code>IOMap.cfg</code>、<code>Tocs\Auto\Auto.plc</code>、<code>App.cfg</code>、<code>Connection.cfg</code>、<code>Tocs.lua</code>、<code>MultiTaskManageConfig.lua</code> 在仓库中<b>均不存在</b>（含 git 全历史，从未入库）。因此「端口命令 <code>#LD21E.Yxx</code> / <code>#EX31A.Yxx</code>」目前只能引用知识库里已有的 6 个占用点，贴标实际点位<b>必须现场机读取</b>。</span>
   </div>
   <div class="warn">
-    <b>3. 硬件资料缺失，硬件要求一律标“待确认”</b>
-    <span><code>/data/user/resources</code> 只有《当前机型定制说明.md》《已知Bug与修复记录.md》，<b>没有</b>打印机/贴标机接口定义、参数表、通讯协议。主表「硬件要求」列 100% 为待确认，并已单列 14 项需向硬件方索取的字段（见第六节）。</span>
+    <b>3. 打印机侧硬件资料已补齐（2026-12-23 补入）</b>
+    <span>已拿到 <b>15 芯接口定义 + SE 动作流程（10 步）</b>：有效信号 11 个 = 输出 5（YA 旋转 / YB 退回 / YC 下压 / YD 剥标吹气 / YE 标板吸气）+ 输入 6（X2 旋转位置、X3 旋转原位、X4 旋转到位、X5 退回到位、X6 贴标到位、X7 标签负压）。其中 <b>2 个输出可直接复用</b>（YE→真空、YD→吹气），<b>9 个需新增</b>。详见第二节。</span>
   </div>
   <div class="ok">
-    <b>4. 按“沿用优先”预判：必须改 0 项，“大概率要补配置” 1 项</b>
-    <span>唯一高概率必需项：<b>贴标 M 功能码未绑定到面板 K 键</b>（<code>MCodeCommandsBinding.K1~K34</code> 全为 <code>nil</code>），补 1 行绑定即可，不动逻辑。其余 22 项均为「先调参数/先改点位映射」，不改软件逻辑。</span>
+    <b>4. 判定：必改 0 或 1 项，取决于“这 10 步时序在不在 Auto.plc 里”</b>
+    <span><b>门一：</b>若 <code>Auto.plc</code> 已含该时序 → <b>必改 0 项</b>，只做 IOMap 点位映射 + 校顺序。<b>门二：</b>若不含 → <b>必改 1 项</b>（在 <code>Auto.plc</code> 新增 10 步，内含 X2 顺序互锁、YC/YB 双电控互斥、X7 双向超时报警、保压延时参数），<b>不动 Lua、不动资源</b>。<br>另有 1 项与硬件无关的配置补丁（贴标 M 功能码未绑 K 键，<code>MCodeCommandsBinding.K1~K34</code> 全 <code>nil</code>），仅在需要手动补贴时才必要。</span>
   </div>
 </div>
 
 <div class="note">
-  <b>形态判断（重要）：</b>贴标在本机型不是独立 Tocs 模块，而是内置在 <b>“多文件任务（MultiFilesTask）+ 双工位（Cs_*）”</b> 这条产线里——依据：资源键出现 <code>MultiFilesTask.LabelProcessing/LabelCompleted/LabelAbnormal</code>、工位握手 <code>Mod.In_gwyi/Out_gwywc</code>、工位位置 <code>Mod.Delay.Cs_gwygzwzX/Y/B</code>；而知识库记录的激活模块清单里<b>没有</b> Label/Labeling 模块，<code>Tocs.lua</code> 也只覆盖 <code>Auto</code>、<code>BandSwitch</code>。<span class="mono">→ 需现场用 <code>_DAC\ncprog_files.lua</code> 核对实际加载项（清单见第五节）。</span>
+  <b>形态判断（重要）：</b>贴标在本机型不是独立 Tocs 模块，而是内置在 <b>“多文件任务（MultiFilesTask）+ 双工位（Cs_*）”</b> 这条产线里——依据：资源键出现 <code>MultiFilesTask.LabelProcessing/LabelCompleted/LabelAbnormal</code>、工位握手 <code>Mod.In_gwyi/Out_gwywc</code>、工位位置 <code>Mod.Delay.Cs_gwygzwzX/Y/B</code>；而知识库记录的激活模块清单里<b>没有</b> Label/Labeling 模块，<code>Tocs.lua</code> 也只覆盖 <code>Auto</code>、<code>BandSwitch</code>。<span class="mono">→ 需现场用 <code>_DAC\ncprog_files.lua</code> 核对实际加载项（采集命令见第八节）；本节判断与“10 步时序是否由 PLC 执行”互不冲突：贴标的<b>产品级</b>状态在软件侧，<b>机构级</b>动作在贴标机/PLC 侧。</span>
 </div>
 
-<h2>二、三层覆盖度矩阵（留档情况）</h2>
+
+<h2>二、打印机侧硬件要求（2026-12-23 补入：15 芯接口定义 + SE 动作流程）</h2>
+<div class="note">
+  <b>来源：</b>用户当日补充的打印机 15 芯接口定义与《SE动作流程说明》原文（本节 2.4 照录）。据此可把「硬件要求」从“待确认”落到具体针脚与完成条件；<b>仍需现场确认的只剩电气参数</b>（有效电平、NPN/PNP、常开常闭、阀线圈电流），已逐条标在表内。
+</div>
+
+<h3>2.1 15 芯接口 ↔ 软件现有实现（逐针对应）</h3>
+<table>
+  <caption>符号 YA~YE / X2~X7 由《动作流程说明》反推，与针脚一一对应（命名自洽，可放心使用）。「现状」列：✓ 可直接复用；✗ 软件侧无对应成员/点位。</caption>
+  <thead><tr>
+    <th style="width:52px">针脚</th><th style="width:250px">硬件定义（原文）</th><th style="width:60px">符号</th><th style="width:56px">方向</th>
+    <th style="width:300px">软件侧现有可对应</th><th style="width:86px">现状</th><th>待现场确认</th>
+  </tr></thead>
+  <tbody>
+    <tr><td>1</td><td>吸盘旋转，旋转 90 度</td><td><b>YA</b></td><td>输出</td>
+      <td>无。<code>AutoOption</code> 里没有“旋转”成员；<code>PosCyl</code> 是定位气缸，语义与气路都不同，<b>不可借用</b></td>
+      <td><span class="tag t-must">✗ 缺失</span></td>
+      <td>单电控+弹簧复位（第 8 步靠断气回 0°）？输出公共端接 24V 还是 0V？线圈电流是否需中间继电器</td></tr>
+    <tr><td>2</td><td>贴标下压，气缸下压贴标（双头电磁阀，下单独控制）</td><td><b>YC</b></td><td>输出</td>
+      <td>无。<code>AutoOption</code> 无“下压/前压”成员</td>
+      <td><span class="tag t-must">✗ 缺失</span></td>
+      <td>与第 9 路<b>同一气缸两个线圈</b>，必须互斥；得电即下压（无中位）</td></tr>
+    <tr><td>3</td><td>标板吸气，真空吸附标签</td><td><b>YE</b></td><td>输出</td>
+      <td>✓ 复用 <code>Vacuo</code>（<code>AutoOption.Vacuo</code>，K12/K29）或 <code>Vacuo2</code>（<code>#LD21E.Y09</code>，K13/K30）</td>
+      <td><span class="tag t-no">✓ 可复用</span></td>
+      <td>用哪一路真空泵（Vacuo 实际 Y 点未留档）；真空度要求；是否加压力开关回读</td></tr>
+    <tr><td>4</td><td>24V</td><td>—</td><td>电源</td><td>—</td><td><span class="tag t-info">—</span></td>
+      <td>由 CNC 输出公共端供电还是外部 24V（建议外部+中间继电器隔离）</td></tr>
+    <tr><td>5</td><td>0V</td><td>—</td><td>电源</td><td>—</td><td><span class="tag t-info">—</span></td>
+      <td>与第 4 路极性对应；与 CNC 0V 是否共地</td></tr>
+    <tr><td>6</td><td>贴标到位感应，气缸下压到位感应</td><td><b>X6</b></td><td>输入</td>
+      <td>无专用点；到位检测范式可参考 <code>CylinderMagazine.ncprog</code> 的 <code>CylDownReady</code>（L110-150）</td>
+      <td><span class="tag t-must">✗ 需映射</span></td>
+      <td>常开/常闭；NPN 三线还是干接点；<b>不得</b>接到工位完成输入（见 2.3-④）</td></tr>
+    <tr><td>7</td><td>旋转到位感应，旋转气缸 90 度到位感应</td><td><b>X4</b></td><td>输入</td>
+      <td>无；同上范式</td><td><span class="tag t-must">✗ 需映射</span></td>
+      <td>常开/常闭；90° 到位公差</td></tr>
+    <tr><td>8</td><td>旋转位置感应，气缸到位允许旋转的感应，气缸停下来，旋转成功后，再下降</td><td><b>X2</b></td><td>输入</td>
+      <td>无；<b>但它是顺序互锁的关键</b>（见 2.3-①）</td>
+      <td><span class="tag t-must">✗ 需映射</span></td>
+      <td>常开/常闭；该位是“中间位”还是“下位”；X2 与 X6 是否会同时为 1</td></tr>
+    <tr><td>9</td><td>贴标退回，气缸退回（双头电磁阀，上单独控制）</td><td><b>YB</b></td><td>输出</td>
+      <td>无</td><td><span class="tag t-must">✗ 缺失</span></td>
+      <td>与第 2 路互斥；<b>双电控阀断电保持位置</b>（无弹簧复位），急停后停在下压位需确认处置</td></tr>
+    <tr><td>10</td><td>剥标吹气，吹气管吹气</td><td><b>YD</b></td><td>输出</td>
+      <td>✓ 复用 <code>Blow1</code>（<code>#LD21E.Y11</code>，K14/K31）或 <code>Blow2</code>（<code>#EX31A.Y03</code>，K15/K32）</td>
+      <td><span class="tag t-no">✓ 可复用</span></td>
+      <td>气压值；吹气时长由步 2 的“标签信号+延时”控制，延时给多少</td></tr>
+    <tr><td>11</td><td>无</td><td>—</td><td>备用</td><td>—</td><td><span class="tag t-info">预留</span></td>
+      <td>建议保留，先不占用（后续加压力开关/第二检测器）</td></tr>
+    <tr><td>12</td><td>无</td><td>—</td><td>备用</td><td>—</td><td><span class="tag t-info">预留</span></td>
+      <td>同上</td></tr>
+    <tr><td>13</td><td>负压检测（标签检测器 NPN，检测标签有无或是否成功）</td><td><b>X7</b></td><td>输入</td>
+      <td>无对应；软件侧 <code>UI.NotFindBarCode</code> 等是条码校验，<b>与标签有无无关</b>，不可挪用</td>
+      <td><span class="tag t-must">✗ 需映射+报警</span></td>
+      <td><b>NPN 低电平有效</b>，CNC 输入点是否兼容；常开/常闭；触发到稳定的滤波时间</td></tr>
+    <tr><td>14</td><td>贴标原点，贴标气缸原始位置感应</td><td><b>X5</b></td><td>输入</td>
+      <td>无；流程把它作为“数据下发前条件 B”</td>
+      <td><span class="tag t-must">✗ 需映射</span></td>
+      <td>常开/常闭；上电自检是否要求 X5=1 才允许下发数据</td></tr>
+    <tr><td>15</td><td>旋转原点，旋转原位感应 0 度</td><td><b>X3</b></td><td>输入</td>
+      <td>无</td><td><span class="tag t-must">✗ 需映射</span></td>
+      <td>常开/常闭；断气回位后是否稳定保持</td></tr>
+  </tbody>
+</table>
+<p style="color:var(--sub);font-size:12.8px;margin-top:8px">
+<b>合计：</b>有效信号 11 个 = 输出 5（YA/YB/YC/YD/YE）+ 输入 6（X2~X7）。其中<b>可直接复用 2 个输出</b>（YE→真空、YD→吹气），<b>需新增 3 个输出</b>（YA/YB/YC，软件侧无 AutoOption 成员）、<b>需新增 6 个输入</b>（X2~X7，IOMap 未留档）。
+</p>
+
+<h3>2.2 SE 动作流程 ↔ 软件时序（逐步对应）</h3>
+<table>
+  <caption>删除线不适用；「判定」列按“沿用优先”给出：沿用 = 软件已有能力，改点位/参数即可；新增 = 软件侧确无实现。</caption>
+  <thead><tr>
+    <th style="width:100px">步</th><th style="width:300px">硬件动作</th><th style="width:80px">输出</th><th style="width:200px">完成条件</th>
+    <th style="width:280px">软件侧现有对应</th><th>判定</th>
+  </tr></thead>
+  <tbody>
+    <tr><td>前置 A/B</td><td>XY 轴定位完成 + 退回到位（X5）；<b>若检测不到 X5，可先关 YC 再开 YB，直到 X5 出现</b></td><td>YB/YC</td><td>X5=1</td>
+      <td>XY 定位可由工位位置 <code>Mod.M01/M02</code>、<code>Mod.Delay.Cs_gwygzwzX/Y/B</code> 承担；“X5 不到就退回”属新逻辑</td>
+      <td>沿用+<b>新增</b>（降级重试分支）</td></tr>
+    <tr><td>1</td><td>数据发送（下发即打印）</td><td>—</td><td>—</td>
+      <td>打印使能 <code>Printer enable</code>（L8071）、<code>Prog.CheckSettingPrinter</code>（L18018）</td><td><span class="tag t-no">沿用</span></td></tr>
+    <tr><td>2</td><td>开剥标吹气 YD + 开标板吸气 YE</td><td>YD, YE</td><td>X7=1 + 延时</td>
+      <td><code>Blow1/Blow2</code> + <code>Vacuo/Vacuo2</code>；延时可用 <code>Param.AdsorptionDelay</code>(L28679)/<code>Param.BreakDelay</code>(L28682)</td>
+      <td><span class="tag t-no">沿用</span> + 调延时</td></tr>
+    <tr><td>3</td><td>关 YD + 开贴标前压 YC</td><td>YC</td><td>X2=1</td><td>无</td><td><span class="tag t-must">新增</span></td></tr>
+    <tr><td>4</td><td>关 YC + 开吸板旋转 YA</td><td>YA</td><td>X4=1</td><td>无。<b>硬互锁：YC 必须先断</b></td><td><span class="tag t-must">新增</span>（含互锁）</td></tr>
+    <tr><td>5</td><td>再开贴标前压 YC</td><td>YC</td><td>X6=1</td><td>无</td><td><span class="tag t-must">新增</span></td></tr>
+    <tr><td>6</td><td>关 YE + 关 YC，保压延时（不需要时设 0）</td><td>—</td><td>保压延时</td>
+      <td>无专用“保压”参数；可复用 <code>Pause{P=...}</code> 范式（<code>CylinderMagazine.ncprog</code> L110-150）</td>
+      <td><span class="tag t-wait">需一个可设参数</span></td></tr>
+    <tr><td>7</td><td>开贴标退回 YB</td><td>YB</td><td>X7 <b>消失</b> + 延时</td><td>无。<b>X7 消失即判“贴成功”</b></td><td><span class="tag t-must">新增</span></td></tr>
+    <tr><td>8</td><td>关 YB + 关 YA</td><td>—</td><td>X3=1</td><td>无（YA 断气靠弹簧回 0°）</td><td><span class="tag t-must">新增</span></td></tr>
+    <tr><td>9</td><td>再开 YB</td><td>YB</td><td>X5=1</td><td>无</td><td><span class="tag t-must">新增</span></td></tr>
+    <tr><td>10</td><td>贴标完成</td><td>—</td><td>—</td>
+      <td>任务状态 <code>LabelCompleted</code>（L4300）；对外工位完成 <code>Mod.Out_gwywc</code>（L34832）/<code>Plc.Gwywcsc</code>（L34916）</td>
+      <td><span class="tag t-no">沿用</span>（层级不同，见 2.3-④）</td></tr>
+  </tbody>
+</table>
+
+<h3>2.3 四个关键约束的核对结论（本次重点）</h3>
+<table>
+  <thead><tr><th style="width:180px">关注点</th><th style="width:420px">硬件原话 / 约束</th><th>软件侧核对结论与判定</th></tr></thead>
+  <tbody>
+    <tr><td><b>① 第 8 路（X2 旋转位置）与第 2、9 路（YC/YB）的先后</b></td>
+      <td>“气缸到位允许旋转的感应，气缸停下来，旋转成功后，再下降”；流程：步 3 开 YC→等 X2；步 4 <b>关 YC</b> 再开 YA→等 X4；步 5 再开 YC→等 X6</td>
+      <td><b>结论：X2 是“允许旋转”的硬互锁，且 YA 与 YC 绝不可同时为 1。</b>顺序链 = YC↓ → X2=1 → YC↑ + YA↑ → X4=1 → YC↓ → X6=1。<br>
+      <b>软件现状：</b>没有这条链，也没有互锁；若照现有“每个量一个独立 toggle 按钮”的方式去点，很容易在 YC 还压着时点 YA → <b>机械干涉/撞机</b>。<br>
+      <b>判定：</b>必须在新时序里实现该互锁（属新增保护，不是改既有逻辑）；不建议做成两个面板按钮给人手动点。</td></tr>
+    <tr><td><b>② 双头电磁阀 YC/YB 互斥</b></td>
+      <td>第 2 路“双头电磁阀，下单独控制”、第 9 路“双头电磁阀，上单独控制” → 同一气缸上下两线圈</td>
+      <td><b>结论：两路线圈禁止同时得电</b>（阀芯卡死/线圈过热）。<br>
+      <b>软件现状：</b><code>AutoOption</code> 的成员都是独立布尔量（<code>Vacuo</code>/<code>Blow1</code>/<code>FDoor</code> 这类），<b>没有成对互斥机制</b>；若给两个按钮，用户可双开。<br>
+      <b>判定：</b>若做成命令，必须在 <code>CanExecute/Execute</code> 里先断另一路；否则只由 PLC 驱动。<br>
+      <b>附加风险：</b>双电控阀<b>断电保持位置</b>（无弹簧复位）→ 急停/断电后贴标头可能停在下压位压着板，需确认急停后是否要强制退回。</td></tr>
+    <tr><td><b>③ 第 13 路 X7 负压检测的报警逻辑</b></td>
+      <td>“标签检测器 NPN，检测标签有无或是否成功”；流程里 X7 出现=步 2 完成、X7 消失=步 7 完成</td>
+      <td><b>结论：X7 是“有标签/已贴出”的双向判据</b>，所以两种故障都必须报：<br>
+      · 步 2 起 N 秒内 <b>X7 不出现</b> → 无标签/剥标失败<br>
+      · 步 7 起 N 秒内 <b>X7 不消失</b> → 标签粘住/未贴出<br>
+      <b>软件现状：</b>无任何“标签缺失”报警键（<code>UI.NotFindBarCode</code> 是条码，不是标签）；现有可挂的现成报警通道是 <code>Prog.PressionAlarmCantStart</code>、<code>Prog.VacuumPumpAlarm1</code>、<code>Prog.SafeDoorAlarmCantStart</code>。<br>
+      <b>判定：</b><b>必须新增</b>（建议放 PLC 定时器 + 挂现成报警通道，不改 Lua）。</td></tr>
+    <tr><td><b>④ 第 6、7 路到位信号是否与现有完成信号重复</b></td>
+      <td>第 6 路=气缸下压到位（X6）、第 7 路=旋转 90°到位（X4）；软件侧已有 <code>Mod.Out_gwywc</code> 工位1完成输出、<code>Plc.Gwywcsc</code> 工位1完成输出、<code>LabelCompleted</code> 任务状态</td>
+      <td><b>结论：不重复，属三个不同层级，但不能互相替代。</b><br>
+      · X4/X6 = <b>单次贴标动作的关节到位</b>（毫米级，驱动步进）<br>
+      · <code>LabelCompleted</code> = <b>一个文件的贴标任务完成</b><br>
+      · <code>Mod.Out_gwywc</code>/<code>Plc.Gwywcsc</code> = <b>整块板/工位对外完成信号</b><br>
+      <b>风险：</b>若把 X6 直接接到 <code>Mod.M05</code>（工位1加工完成）或 <code>Plc.Gwywcsc</code>，会在“标签刚压下”就对外宣布工位完成 → 提前放行下一块板 → 撞机。<br>
+      <b>判定：</b>严禁混接；X4/X6 只进动作时序。<code>Mod.Out_gwywc</code> 维持由工位流程驱动，不改。</td></tr>
+  </tbody>
+</table>
+
+<h3>2.4 硬件原文（照录，便于现场对照）</h3>
+<div class="scroll" style="max-height:360px"><pre style="margin:0;font-size:12.4px;line-height:1.7;white-space:pre-wrap">【15 芯接口定义】
+1、吸盘旋转，是旋转90度
+2、贴标下压，气缸下压贴标（双头电磁阀，下单独控制）
+3、标板吸气，真空吸附标签
+4、24V
+5、0V
+6、贴标到位感应，气缸下压到位感应
+7、旋转到位感应，旋转气缸90度到位感应
+8、旋转位置感应，气缸到位允许旋转的感应，气缸停下来，旋转成功后，再下降
+9、贴标退回，气缸退回（双头电磁阀，上单独控制）
+10、剥标吹气，吹气管吹气
+11、无
+12、无
+13、负压检测（标签检测器NPN，检测标签有无或是否成功）
+14、贴标原点，贴标气缸原始位置感应
+15、旋转原点，旋转原位感应0度
+
+【SE 动作流程说明】
+数据下发前条件：
+A.XY轴定位完成
+B.退回到位（X5）
+若检测不到退回到位（X5）可关闭贴标前压(YC)，启动贴标退回（YB）
+直到获取贴标退回到位信号（X5）
+
+1.数据发送（下发即打印）
+
+2.开启剥标吹气（YD）同时 开启标板吸气（YE）
+完成条件：标签信号（X7）+延时
+
+3.关闭剥标吹气（YD）同时 启动贴标前压（YC）
+完成条件：旋转位置（X2）
+
+4.关闭贴标前压（YC）同时 启动吸板旋转（YA）
+完成条件：旋转到位（X4）
+
+5.启动贴标前压（YC）
+完成条件：贴标到位（X6）
+
+6.关闭标板吸气(YE) 同时 关闭贴标前压（YC）保压延时(不需要时 延时值设0)
+完成条件：保压延时
+
+7.启动贴标退回（YB）
+完成条件：标签信号(X7)消失+延时
+
+8.关闭贴标退回（YB）同时 关闭吸板旋转（YA）
+完成条件：旋转原位到位（X3）
+
+9.启动贴标退回（YB）
+完成条件：退回到位（X5）
+
+10.贴标完成</pre></div>
+
+<h3>2.5 判定汇总（沿用优先）</h3>
+<div class="note" style="border-style:solid;border-color:#c9d6e6">
+  <b>前置门（决定“必改”是 0 还是 1）：</b>这 10 步时序由谁执行？<br>
+  · <b>若 <code>Auto.plc</code> 里已含</b>（能看到 X2~X7 / YA~YE 或对应端口名）→ <b>必改 0 项</b>：只需在 <code>IOMap.cfg</code> 把 15 芯对到已有端口名，再核一遍顺序。<br>
+  · <b>若 <code>Auto.plc</code> 里没有</b> → <b>必改 1 项</b>：在 <code>Auto.plc</code> 新增这 10 步（含 2.3 的四个约束），<b>不动 Lua、不动资源</b>。需 PlcEditor，改完必须现场复验。<br>
+  <b>不随前置门变化的结论：</b>YE→真空、YD→吹气 <b>语义一致，直接复用</b>，不改；<code>Mod.ArrangeType</code>（气缸/吸盘整料）仍待硬件确认，先不动；面板新增 3 个手动点动按钮属“调试便利”，非交付必需（K4/K5 仅剩 2 个空位，第三个需另找位置）。
+</div>
+
+<h2>三、三层覆盖度矩阵（留档情况）</h2>
 <table>
   <caption>结论：脚本层“有文件但无贴标逻辑”；配置层“只有按键表，没有 IO/PLC”；多语言层“英文全、中文与面板配置无贴标项”。</caption>
   <thead><tr><th style="width:90px">层级</th><th style="width:230px">本需求要查的文件</th><th style="width:110px">仓库是否留档</th><th>实际情况与证据</th></tr></thead>
@@ -110,15 +304,15 @@
     <tr><td><code>OEMConfig\StubCommands.zua</code></td><td><span class="tag t-no">已留档</span></td><td>72 行，K1~K34 全绑定，<b>仅 K4、K5 为空闲</b>；<code>MCodeCommandsBinding.K1~K34</code> 全 <code>nil</code></td></tr>
     <tr><td><code>OEMConfig\Tocs.lua</code> / <code>App.cfg</code> / <code>Connection.cfg</code></td><td><span class="tag t-must">未留档</span></td><td class="absent">仓库无；版本与控制器信息来自知识库记录</td></tr>
     <tr><td><code>MultiTaskManageConfig.lua</code>（多任务/贴标配置）</td><td><span class="tag t-must">未留档</span></td><td class="absent">仅能从资源键 <code>MultiFilesTask.ConfigrationFailed</code>（“Failed to read the configuration file, please check the MultiTaskManageConfig.lua file”）确认其存在</td></tr>
-    <tr><td rowspan="3">多语言层</td><td><code>StringResources.en-US.resx</code></td><td><span class="tag t-no">已留档</span></td><td>35908 行 / 11918 条；<b>贴标相关 103 个键</b>（第 3.3 节全列）。与 20261217 英文补丁相比仅 1 处差异（<code>Cleaner</code>→<code>Vacuum Cleaner</code>）→ 贴标键均为原厂内容，团队未改过</td></tr>
+    <tr><td rowspan="3">多语言层</td><td><code>StringResources.en-US.resx</code></td><td><span class="tag t-no">已留档</span></td><td>35908 行 / 11918 条；<b>贴标相关 103 个键</b>（第 4.3 节全列）。与 20261217 英文补丁相比仅 1 处差异（<code>Cleaner</code>→<code>Vacuum Cleaner</code>）→ 贴标键均为原厂内容，团队未改过</td></tr>
     <tr><td><code>StringResources.zh-CN.resx</code></td><td><span class="tag t-must">未留档</span></td><td class="absent">仓库无中文主资源；中文界面文案无法静态核对（现场是 zh-CN）</td></tr>
     <tr><td><code>PanelConfig.zh/en.resx</code> + <code>GeneralCommands.xml</code></td><td><span class="tag t-no">已留档</span></td><td>1192 行 / 20 行；<b>无任何贴标项</b>（面板配置只服务于 NcConfig 的下拉，贴标按钮不在此处）</td></tr>
   </tbody>
 </table>
 
-<h2>三、软件侧现状（贴标相关）</h2>
+<h2>四、软件侧现状（贴标相关）</h2>
 
-<h3>3.1 脚本层：命令 / 触发条件 / 时序 / 状态流转</h3>
+<h3>4.1 脚本层：命令 / 触发条件 / 时序 / 状态流转</h3>
 <table>
   <thead><tr><th style="width:150px">项目</th><th style="width:170px">现状</th><th>证据（文件 / 行）</th><th style="width:300px">对本需求的影响</th></tr></thead>
   <tbody>
@@ -134,7 +328,7 @@
   </tbody>
 </table>
 
-<h3>3.2 配置层：IO 点位 / K 键位 / 模块覆盖 / 急停源</h3>
+<h3>4.2 配置层：IO 点位 / K 键位 / 模块覆盖 / 急停源</h3>
 <table>
   <caption>点位数据来源：知识库《当前机型定制说明.md》（仓库内无 IOMap.cfg，无法复核全表；带 ★ 为贴标最可能复用点）。</caption>
   <thead><tr><th style="width:170px">项</th><th style="width:150px">点位 / 键位</th><th style="width:110px">方向</th><th>说明</th></tr></thead>
@@ -155,7 +349,7 @@
   </tbody>
 </table>
 
-<h3>3.3 多语言层：贴标相关资源键全量（103 个唯一键，下表 104 行含 1 条重复）</h3>
+<h3>4.3 多语言层：贴标相关资源键全量（103 个唯一键，下表 104 行含 1 条重复）</h3>
 <p style="color:var(--sub);font-size:12.8px;margin:0 0 6px">文件：<code>02_交付件\20261218_客户机补丁包\files\C\Bin\Resources\StringResources.en-US.resx</code>（UTF-8 BOM，已确认原厂内容）。中文主资源未留档，中文文案一栏现场核对。</p>
 
 <details open>
@@ -349,12 +543,12 @@
 </tbody></table></div>
 </details>
 
-<h2>四、差异对照表（主表）</h2>
+<h2>五、差异对照表（主表）</h2>
 <p style="color:var(--sub);font-size:12.8px;margin:0 0 8px">
-「是否必须改」口径：<span class="tag t-no">否·沿用</span> 只调参数 / 点位即可；<span class="tag t-wait">待确认</span> 缺硬件资料，先按沿用走；<span class="tag t-must">大概率必须</span> 不补就不通；<span class="tag t-conf">冲突</span> 点位/资源冲突。<b>当前判定“必须改”的项为 0 条。</b>
+「是否必须改」口径：<span class="tag t-no">否·沿用</span> 只调参数 / 点位即可；<span class="tag t-wait">待确认</span> 需现场实测或厂商资料；<span class="tag t-must">必改</span> 不补就不通；<span class="tag t-conf">冲突</span> 点位/资源冲突。<br><b>判定结果：</b>1~23 行（原有定制面）必改 <b>0 条</b>；24~32 行（15 芯新增信号）<b>必改 6 条</b>——它们全部落在“10 步时序”这一件事上，因此实际交付量仍只是 <b>1 个改动单元（Auto.plc 时序）</b>，且以 S0 查证 Auto.plc 是否已含为前提。
 </p>
 <table>
-  <caption>共 23 行；「硬件要求」列凡标“待确认”均因打印机/贴标机资料缺失，逐条给出了应确认的具体问题。</caption>
+  <caption>共 32 行：1~23 行为原有定制面（「硬件要求」列已按 2026-12-23 补入的 15 芯接口与 10 步流程回填）；24~32 行为 15 芯新增的信号与约束。</caption>
   <thead><tr>
     <th style="width:56px">#</th>
     <th style="width:150px">项目</th>
@@ -376,7 +570,7 @@
     <tr>
       <td>2</td><td>贴标 M 功能码绑定<br><code>MFunctionDesc.GetAndPasteLabel</code></td>
       <td>资源里有 “labeling”；<code>StubCommands.zua</code> L36-69 <code>MCodeCommandsBinding.K1~K34</code> <b>全为 nil</b>；<code>Boot.lua</code> L173-189 会把 <code>MCodeBindings.ncprog</code> 并入加载清单 → 绑定入口可用但为空</td>
-      <td>待确认：贴标是由 M 码触发，还是由 IO 电平/任务自动触发？若为 M 码，码号是多少（如 M07/M08）</td>
+      <td>已明确：流程第 1 步是“数据发送（下发即打印）”→“触发源是<b>打印数据下发</b>”，不是 M 码。待确认：是否还需 M 码手动补贴一张</td>
       <td><span class="tag t-must">配置缺失</span></td>
       <td><span class="tag t-must">大概率必须</span><br>仅补 1 行 K 键绑定，不改逻辑</td>
       <td>跑一段带贴标 M 码的程控空跑（Z 抬起），看 Log 是否提示 M 功能未绑定；绑定后看是否出现 <code>LabelProcess</code> 状态</td>
@@ -400,7 +594,7 @@
     <tr>
       <td>5</td><td>打印引擎使能</td>
       <td><code>Printer enable</code>（L8071）、<code>Prog.PrintEngineIsNoEnable</code>（L18021）、<code>Prog.CheckSettingPrinter</code>（L18018）；参数默认值未留档</td>
-      <td>待确认：打印机通讯方式（网口/USB/串口）、是否要“就绪”回读</td>
+      <td>15 芯里<b>没有通讯针</b>（只有 24V/0V 与开关量）→ 通讯由打印机自身接口承担。待确认：网口/USB/串口与参数、是否要“就绪/缺纸”回读</td>
       <td><span class="tag t-warn">参数取值待定</span></td>
       <td><span class="tag t-no">否 · 沿用</span><br>只改开关与打印设置</td>
       <td>关闭使能跑贴标 → 应报 “PrintEngine is no Enable”；打开后同一程序应正常出标</td>
@@ -416,7 +610,7 @@
     <tr>
       <td>7</td><td>贴标机整料方式<br><code>Mod.ArrangeType</code></td>
       <td>参数存在：<b>0=气缸整料 / 1=吸盘整料</b>（L30809）；当前取值未留档</td>
-      <td>待确认：打印机/贴标机是气缸整料还是吸盘整料 —— <b>这是最容易“硬件与软件逻辑不一致”的点</b></td>
+      <td>15 芯定义里<b>未出现整料方式</b>（只有吸盘旋转 90° + 下压贴标）。待确认：整料是整机气缸还是贴标头吸盘 —— 仍是最容易不一致的点，<b>先别改</b></td>
       <td><span class="tag t-conf">取值必须对齐</span></td>
       <td><span class="tag t-no">否 · 沿用</span><br>先改这个参数，不改逻辑</td>
       <td>手动执行一次整料，看气缸/吸盘动作方向与硬件说明是否一致；不一致先翻该参数再评估</td>
@@ -424,7 +618,7 @@
     <tr>
       <td>8</td><td>贴标位置（工位工作位置）</td>
       <td><code>Mod.M01/M02</code> 工位1/2 标记点位置（L34841/34844）；<code>Mod.Delay.Cs_gwygzwzX/Y/B</code>、<code>Cs_gwegzwzX/Y/B</code> 工位1/2 工作位置（L34862-34877）；<code>Param.Cs_dwsd</code> 定位速度</td>
-      <td>待确认：标签应贴的坐标（相对板边/原点）、允许偏差</td>
+      <td>已明确：由 XY 定位 + 第 1 路吸盘旋转 90° 实现，贴标点在吸头正下方；待确认：目标坐标与允许偏差</td>
       <td><span class="tag t-warn">参数取值待定</span></td>
       <td><span class="tag t-no">否 · 沿用</span></td>
       <td>连贴 3 张，量标签中心与板边偏差并记录；调 X/Y 后再贴 3 张比对（同板同角）</td>
@@ -440,7 +634,7 @@
     <tr>
       <td>10</td><td><b>工位握手 / 完成信号</b></td>
       <td>语义齐全但<b>点位未留档</b>：<code>Mod.In_gwyi/In_gwer</code> 开始输入、<code>Mod.Out_gwywc/Out_gwewc</code> 完成输出、<code>Plc.Gwyll/Gwylltc</code> 进/退料、<code>Plc.Gwywcsc/Gwywcsctc</code> 完成输出/退出、<code>Plc.Zjylxhyccf</code> 来料异常（L34823-34925）</td>
-      <td>待确认：打印机→软件 与 软件→打印机 各几个点、常开/常闭、脉宽多少、是否要回读</td>
+      <td>已明确：<b>输入</b> X2 旋转位置 / X3 旋转原位 / X4 旋转到位 / X5 退回到位 / X6 贴标到位 / X7 标签负压；<b>输出</b> YA/YB/YC/YD/YE。仍待确认：有效电平、NPN/PNP、常开常闭、脉宽</td>
       <td><span class="tag t-warn">信号定义待确认</span></td>
       <td><span class="tag t-no">否 · 沿用</span><br>只改 IOMap 点位映射</td>
       <td>IO 诊断页面逐点手动置位，记录“谁置位 → 任务列表哪个状态变”；同时用万用表/示波器量脉宽</td>
@@ -448,7 +642,7 @@
     <tr>
       <td>11</td><td>信号滤波与完成脉宽</td>
       <td><code>Mod.Delay.Cs_gwyxhlb/Cs_gwexhlb</code> 开始信号滤波；<code>Cs_gwywcscsc/Cs_gwewcscsc</code> 完成输出持续时间（L34880-34889）</td>
-      <td>待确认：打印机完成信号最小脉宽、抖动情况</td>
+      <td>已明确：X7 是“<b>标签信号+延时</b>”的双向判据（步 2 需出现、步 7 需消失）；待确认：两个方向的延时各给多少、传感器抖动/滤波时间</td>
       <td><span class="tag t-warn">时序待定</span></td>
       <td><span class="tag t-no">否 · 沿用</span><br>先调滤波/脉宽，不改逻辑</td>
       <td>连续贴 10 张，统计是否出现重复贴/漏贴；出现时先加大滤波与完成脉宽再复测</td>
@@ -456,7 +650,7 @@
     <tr>
       <td>12</td><td>真空吸附 / 破真空时序</td>
       <td>命令 <code>Vacuo</code>→<code>AutoOption.Vacuo</code>（<code>ScriptCommands.lua</code> L304-317）、<code>Vacuo2</code>→<code>#LD21E.Y09</code>；参数 <code>Param.AdsorptionDelay</code>(L28679)、<code>Param.BreakDelay</code>(L28682)</td>
-      <td>待确认：吸附到位需多少 ms、破真空需多少 ms、真空压力开关是否回读</td>
+      <td>硬件：第 3 路“标板吸气”= <b>YE</b>，步 2 开、步 6 关；待确认：真空度要求、吸附到位需多少 ms、是否加压力开关回读</td>
       <td><span class="tag t-warn">参数取值待定</span></td>
       <td><span class="tag t-no">否 · 沿用</span></td>
       <td>手动点 K12 Vacuo，用 Log 时间戳量“吸附到位→吹气开始”的间隔，与两个参数逐一对照</td>
@@ -464,7 +658,7 @@
     <tr>
       <td>13</td><td>吹气脱标 / 吹气点</td>
       <td><code>Blow1</code>→<code>#LD21E.Y11</code>、<code>Blow2</code>→<code>#EX31A.Y03</code>、另有对刀吹气 <code>#Ch0.MicroSets[0].BlowOn</code>（<code>ScriptCommands.lua</code> L1862-1878）</td>
-      <td>待确认：贴标时吹（帮助脱标）还是贴完吹（压紧）；气压值；哪个喷嘴对标签</td>
+      <td>硬件：第 10 路“剥标吹气”= <b>YD</b>，<b>只在步 2 开、步 3 关</b>（贴标下压开始即停吹）；待确认：气压值、吹气时长（=步 2 的延时）</td>
       <td><span class="tag t-warn">时序待定</span></td>
       <td><span class="tag t-no">否 · 沿用</span></td>
       <td>分别点 K14 Blow1、K15 Blow2，确认气流方向与标签位置；再确认 <code>BlowOn</code> 不参与贴标</td>
@@ -472,7 +666,7 @@
     <tr>
       <td>14</td><td>定位气缸</td>
       <td><code>PosCyl</code>→<code>#LD21E.Y02</code>；<code>Param.DelayPositionCylinderOpen</code>（L3061）；<code>MFunctionDesc.FrontPosCylOff</code> 关闭定位气缸（L30719）</td>
-      <td>待确认：气缸开/关动作时间、是否有到位开关回读</td>
+      <td><b>15 芯定义里没有定位气缸</b>：贴标只用“吸盘旋转 + 下压 + 退回”三支气缸。<code>PosCyl</code> 维持原用途，<b>不并入贴标</b></td>
       <td><span class="tag t-warn">参数取值待定</span></td>
       <td><span class="tag t-no">否 · 沿用</span></td>
       <td>点 K17 PosCyl，秒表量动作时间与参数差；若有到位开关，看 IO 诊断是否变位</td>
@@ -480,7 +674,7 @@
     <tr>
       <td>15</td><td><b>IO 点位冲突</b>（若贴标需新增输出）</td>
       <td>已占用输出：<code>#LD21E.Y02</code> PosCyl、<code>Y09</code> Vacuo2、<code>Y10</code> VacuumCleaner、<code>Y11</code> Blow1、<code>Y17</code> FDoor、<code>#EX31A.Y03</code> Blow2；输入点全未留档</td>
-      <td>待确认：贴标机占用了哪些输入/输出（含 EX31A 扩展点余量）</td>
+      <td>已明确：需 <b>5 输出 + 6 输入 = 11 点</b>，第 11/12 针为空可预留；待确认：LD21E 剩余 Y/输入点是否够，不够走 EX31A</td>
       <td><span class="tag t-conf">资源冲突</span></td>
       <td><span class="tag t-wait">待确认</span><br>若冲突只改 IOMap.cfg 映射，不改脚本</td>
       <td>现场读 <code>OEMConfig\IOMap.cfg</code> 全表，逐点与硬件接线表对照；再用 IO 诊断逐点强制输出确认对应执行器</td>
@@ -488,7 +682,7 @@
     <tr>
       <td>16</td><td>面板按键占用</td>
       <td>K1~K34 全绑定，<b>仅 K4、K5 空闲</b>；贴标可用现成 K12/K13/K14/K15/K17（L1-34）</td>
-      <td>待确认：是否需要“贴标”专用按钮（有的打印机需人工送一张）</td>
+      <td>已明确：11 个信号由时序自动跑，<b>不依赖面板按钮</b>；仅调试期想要 3 个点动按钮（YA/YB/YC），非交付必需</td>
       <td><span class="tag t-info">资源分配</span></td>
       <td><span class="tag t-no">否 · 沿用</span><br>非必需不新增</td>
       <td>点 K4/K5 应无任何动作（确认空闲）；新增后点按钮应在 IO 诊断看到对应点翻转</td>
@@ -496,7 +690,7 @@
     <tr>
       <td>17</td><td>急停与互锁</td>
       <td><code>Auto.plc</code> 仅 3 源：<code>EStopOn1</code>←GantryEStopOn、<code>EStopOn2</code>←HandwheelEStopOn、<code>EStopOn3</code>←GrateingOn（光幕）；<b>无贴标互锁</b></td>
-      <td>待确认：打印机/贴标机报警（缺纸、卡标、门开）是否要禁止启动</td>
+      <td>已明确风险：YC/YB 为<b>双电控阀、断电保持位置</b>，急停后贴标头可能停在下压位压着板；待确认：急停/断电后是否强制退回（YB），缺纸/卡标是否禁止启动</td>
       <td><span class="tag t-warn">互锁缺失</span></td>
       <td><span class="tag t-wait">待确认</span><br>优先挂现成入口：<code>Prog.PressionAlarmCantStart</code>、<code>Prog.VacuumPumpAlarm1</code>、<code>Prog.SafeDoorAlarmCantStart</code></td>
       <td>先分别触发气压不足/真空泵过载/安全门，确认各自能禁止启动；再拔打印机报警线，看是否也禁止（预期不会）</td>
@@ -504,7 +698,7 @@
     <tr>
       <td>18</td><td>报警与超时处理</td>
       <td>贴标专属超时键<b>未找到</b>（<code>LiftsUpOutTime</code> 等是升降台的）；双工位只有 <code>Plc.Zjylxhyccf</code> 来料异常；超时很可能在 PLC 内部定时器</td>
-      <td>待确认：打印机卡纸/缺纸/无响应时是否输出报警点；允许等待多久</td>
+      <td>已明确：X7 两个方向都要超时判据（步 2 不来 / 步 7 不消失）；15 芯<b>未留打印机报警针</b>；待确认：两个超时阈值</td>
       <td><span class="tag t-warn">超时处理缺失</span></td>
       <td><span class="tag t-wait">待确认</span><br>优先用 PLC 定时器，不改脚本</td>
       <td>运行中拔掉打印机网线/断纸，观察是否停车报警，还是无限等待（记录等待时长与界面提示）</td>
@@ -512,7 +706,7 @@
     <tr>
       <td>19</td><td>贴标状态流转</td>
       <td><code>LabelProcess</code>→<code>LabelCompleted</code>/<code>LabelAbnormal</code>，与 <code>Front/Back/Load/Unload</code> 状态并列（L4294-4300）</td>
-      <td>待确认：硬件“贴标完成”以什么信号反馈（电平保持 or 脉冲）</td>
+      <td>已明确：贴标完成=步 10，此时 X6（下压到位）与 X7 消失均已满足；待确认：对外是否还需额外完成电平（现有 <code>Mod.Out_gwywc</code> 是否够）</td>
       <td><span class="tag t-warn">时序待确认</span></td>
       <td><span class="tag t-no">否 · 沿用</span></td>
       <td>连跑 3 张，截图任务列表“状态”列的变化顺序，与硬件动作时序逐拍对齐</td>
@@ -549,10 +743,82 @@
       <td><span class="tag t-no">否 · 沿用</span></td>
       <td>点 K12 两次，观察按钮勾选与 <code>AutoOption.Vacuo</code>、Y 点是否同步翻转</td>
     </tr>
+    <tr>
+      <td>24</td><td>吸盘旋转输出 <b>YA</b>（90°）</td>
+      <td>无 <code>AutoOption</code> 成员、无命令、无 IOMap 点位（<code>PosCyl</code> 语义不同不可借用）</td>
+      <td>第 1 路；“旋转 90 度”，步 4 开、步 8 关，回 0° 靠断气（弹簧复位）</td>
+      <td><span class="tag t-must">实现缺失</span></td>
+      <td><span class="tag t-must">必改</span><br>随 10 步时序一并做（门二时）</td>
+      <td>IO 诊断单点 YA：吸头应转 90° 且 X4 变 1；断开 YA 后应自动回位且 X3 变 1</td>
+    </tr>
+    <tr>
+      <td>25</td><td>贴标下压 <b>YC</b> / 退回 <b>YB</b>（双电控一对）</td>
+      <td>无成员/命令/点位；<b>也没有成对互斥机制</b>（AutoOption 各成员是独立布尔量）</td>
+      <td>第 2、9 路：同一气缸上下两线圈，<b>禁止同时得电</b>；断电保持位置（无弹簧复位）</td>
+      <td><span class="tag t-must">实现缺失 + 互斥缺失</span></td>
+      <td><span class="tag t-must">必改</span><br>互斥必须做（时序内或命令内）</td>
+      <td>先 YB 到位（X5=1）再给 YC（X6=1）；任何时候确认 YB 与 YC 不同时为 1</td>
+    </tr>
+    <tr>
+      <td>26</td><td>旋转允许 <b>X2</b> 的顺序互锁</td>
+      <td>无点位、无互锁；现有命令都是“各点各的 toggle”</td>
+      <td>第 8 路：“气缸到位允许旋转的感应，气缸停下来，旋转成功后，再下降” → <b>YC 必须先断才可 YA</b></td>
+      <td><span class="tag t-must">实现缺失</span></td>
+      <td><span class="tag t-must">必改</span><br>不做有撞机风险</td>
+      <td>不带板、Z 抬起：强制 YC=1 再给 YA=1，确认被阻止；再按 YC↑→X2→YA↑ 顺序走一遍应通</td>
+    </tr>
+    <tr>
+      <td>27</td><td>标签负压检测 <b>X7</b> 的双向报警</td>
+      <td>无点位；软件侧<b>没有任何“标签缺失/未贴出”报警键</b>（<code>UI.NotFindBarCode</code> 是条码，不可挪用）</td>
+      <td>第 13 路 NPN：步 2 起 N 秒内须出现（否则无标签）；步 7 起 N 秒内须消失（否则未贴出）</td>
+      <td><span class="tag t-must">实现缺失</span></td>
+      <td><span class="tag t-must">必改</span><br>建议 PLC 定时器 + 挂现成报警通道</td>
+      <td>① 不装标签纸跑一张 → 应在 N 秒内报警停机<br>② 人为让标签粘住不脱 → 应在 N 秒内报警停机</td>
+    </tr>
+    <tr>
+      <td>28</td><td>X6 / X4 与“工位完成”信号分层</td>
+      <td>现有三个层级：<code>LabelCompleted</code>（任务）/ <code>Mod.Out_gwywc</code>（工位输出）/ <code>Plc.Gwywcsc</code>（工位完成）</td>
+      <td>第 6、7 路是<b>单次贴标动作的关节到位</b>，不是工位完成</td>
+      <td><span class="tag t-warn">混接风险</span></td>
+      <td><span class="tag t-no">否 · 沿用</span><br>只需保证“不混接”</td>
+      <td>核对 IOMap：X6/X4 不得指向 <code>Mod.M05/M06</code> 或 <code>Plc.Gwywcsc</code>；贴一张后确认对外完成信号在“整板结束”才出</td>
+    </tr>
+    <tr>
+      <td>29</td><td>24V / 0V 与备用针 11、12</td>
+      <td>—</td>
+      <td>第 4/5 路为电源；11/12 为空，建议预留（加压力开关/第二检测器）</td>
+      <td><span class="tag t-info">无</span></td>
+      <td><span class="tag t-no">否</span></td>
+      <td>断电用万用表量针脚：确认 24V/0V 极性与 11/12 悬空；确认是否与 CNC 共地</td>
+    </tr>
+    <tr>
+      <td>30</td><td>IO 余量（5 出 6 入）</td>
+      <td>已占用输出 6 点：<code>#LD21E.Y02/Y09/Y10/Y11/Y17</code>、<code>#EX31A.Y03</code>；输入点未留档</td>
+      <td>需 11 点（YA/YB/YC/YD/YE + X2~X7）</td>
+      <td><span class="tag t-conf">资源待核</span></td>
+      <td><span class="tag t-wait">待确认</span><br>不够则扩 EX31A，不改逻辑</td>
+      <td>读 IOMap.cfg 统计剩余点位并列出候选分配表（含 EX31A）</td>
+    </tr>
+    <tr>
+      <td>31</td><td>保压延时参数（步 6）</td>
+      <td>无专用“保压”参数；只能用 <code>Pause{P=...}</code> 范式或 PLC 定时器</td>
+      <td>步 6：“关 YE + 关 YC，保压延时（不需要时延时值设 0）”</td>
+      <td><span class="tag t-warn">参数缺失</span></td>
+      <td><span class="tag t-must">必改</span><br>加 1 个可设参数</td>
+      <td>设 0 与设 500ms 各贴一张，比对标签贴合度；确认参数确实生效</td>
+    </tr>
+    <tr>
+      <td>32</td><td>上电/下发前 X5 自检与降级重试</td>
+      <td>无</td>
+      <td>前置条件 B：退回到位 X5；<b>X5 不到可先关 YC 再开 YB，直到 X5 出现</b></td>
+      <td><span class="tag t-must">实现缺失</span></td>
+      <td><span class="tag t-must">必改</span><br>时序内实现</td>
+      <td>手动把气缸压到下压位（X5=0）后下发数据：应自动先关 YC 再开 YB，直至 X5=1 才继续</td>
+    </tr>
   </tbody>
 </table>
 
-<h2>五、与本需求相关的「不要改」项</h2>
+<h2>六、与本需求相关的「不要改」项</h2>
 <table>
   <caption>前 4 条来自知识库《已知Bug与修复记录.md》「确认不是缺陷」清单；后 5 条是本次贴标检查中新识别、性质相同（看着像 bug 实为原厂设计/键名主键）的项。</caption>
   <thead><tr><th style="width:56px">#</th><th style="width:250px">项目</th><th style="width:330px">看着像问题的地方</th><th>为什么不能改</th></tr></thead>
@@ -570,31 +836,33 @@
 </table>
 <p style="color:var(--sub);font-size:12.8px;margin-top:8px">另：<code>UserScriptCommands.lua</code> L5 把 <code>Vacuo</code> 的显示名改为“真空泵1”，但读写仍是 <code>AutoOption.Vacuo</code> —— 属既有定制，<b>贴标要复用真空泵时直接复用该命令，不要再新建同名命令</b>。</p>
 
-<h2>六、硬件资料缺口（需向硬件方/打印机厂商索取）</h2>
+<h2>七、硬件资料现状与仍需确认项</h2>
 <div class="note">
-  <b>结论：</b><code>/data/user/resources</code> 仅 2 份团队知识库文档，<b>无</b>打印机/贴标机接口定义、参数表、通讯协议、接线图。下表 14 项是「硬件要求」列目前无法填写的原因，也是今天下午调试现场最该先问清的内容。
+  <b>已补齐（第二节）：</b>15 芯接口定义、SE 动作流程 10 步、信号符号（YA~YE / X2~X7）与各步完成条件。<br>
+  <b>仍缺三类：</b>① <b>电气参数</b>（输出公共端极性、阀线圈电流、传感器 NPN/PNP 与常开常闭、输入点是否兼容 NPN）② <b>机械/工艺参数</b>（旋转 90° 公差、下压行程、保压时间、真空度、吹气压力、标签纸规格）③ <b>现场配置实况</b>（<code>Auto.plc</code> 是否已含时序、<code>IOMap.cfg</code> 余量、<code>MultiTaskManageConfig.lua</code> 现值）。
 </div>
 <table>
-  <thead><tr><th style="width:56px">#</th><th style="width:260px">需要的资料 / 字段</th><th style="width:330px">为什么必须先有它</th><th>对应本清单行</th></tr></thead>
+  <caption>14 项里 7 项已被 15 芯 + 动作流程补齐，其余需现场实测或向厂商索取（下表“状态”列）。</caption>
+  <thead><tr><th style="width:52px">#</th><th style="width:250px">资料 / 字段</th><th style="width:88px">状态</th><th>说明</th></tr></thead>
   <tbody>
-    <tr><td>1</td><td>贴标触发方式：M 码 <b>或</b> IO 电平 <b>或</b> 任务自动</td><td>决定第 2 行是否“必须补绑定”，也决定调试入口</td><td>2</td></tr>
-    <tr><td>2</td><td>打印机接口类型与协议（网口 IP/端口、串口波特率、USB、厂商指令集）</td><td>软件侧 <code>Printer enable</code> 只是开关，实际通讯参数不在仓库</td><td>5</td></tr>
-    <tr><td>3</td><td>“打印机就绪 / 打印中 / 打印完成”各信号的<b>点数、电平、脉宽、常开常闭</b></td><td>对应 <code>Mod.In_gwyi</code>、<code>Mod.Out_gwywc</code> 的定义与滤波/脉宽参数</td><td>10、11、19</td></tr>
-    <tr><td>4</td><td>“软件启动贴标”输出信号要求（保持型 or 脉冲型）</td><td>决定 <code>Cs_gwywcscsc</code> 完成输出持续时间怎么设</td><td>11</td></tr>
-    <tr><td>5</td><td>缺纸 / 卡标 / 碳带用尽 / 门开 的报警输出点与是否需禁止启动</td><td>对应第 17、18 行；决定是否要挂互锁</td><td>17、18</td></tr>
-    <tr><td>6</td><td>允许的“等完成信号”最长等待时间（超时阈值）</td><td>当前软件侧无贴标专属超时键，只能放 PLC 定时器</td><td>18</td></tr>
-    <tr><td>7</td><td>整料方式：气缸 or 吸盘</td><td><code>Mod.ArrangeType</code> 取值必须与硬件一致</td><td>7</td></tr>
-    <tr><td>8</td><td>贴标目标坐标与允许偏差（相对板边或原点）</td><td>决定 <code>Mod.M01/M02</code> 与 <code>Cs_*gzwz*</code> 的设定值</td><td>8</td></tr>
-    <tr><td>9</td><td>真空吸附/破真空所需时间、真空压力值、是否回读压力开关</td><td>决定 <code>AdsorptionDelay</code>/<code>BreakDelay</code> 与互锁</td><td>12</td></tr>
-    <tr><td>10</td><td>吹气点位与气压、吹气时机（贴时/贴后）</td><td>决定用 Blow1 还是 Blow2，以及时序</td><td>13</td></tr>
-    <tr><td>11</td><td>标签纸规格：宽×高、间距、每卷张数、标签内容字段</td><td>对应 <code>LabelWidth/Height</code>、模板 .frx</td><td>6</td></tr>
-    <tr><td>12</td><td>标签文件命名与生成方（拆单软件名称/版本、扩展名）</td><td>对应 <code>ProcessingType</code>/<code>LableSign</code>/<code>CutName</code></td><td>3、4、21</td></tr>
-    <tr><td>13</td><td>条码规则（是否印码、扫码枪是否接入、码与板件对应关系）</td><td>对应 <code>UI.NotFindBarCode</code> 等校验</td><td>20</td></tr>
-    <tr><td>14</td><td>贴标机占用 IO 清单（输入 X / 输出 Y / EX31A 扩展点）</td><td>对应第 15 行冲突检查</td><td>15</td></tr>
+    <tr><td>1</td><td>贴标触发方式（M 码 / IO / 任务自动）</td><td><span class="tag t-no">已补齐</span></td><td>流程第 1 步“数据发送（下发即打印）”→ 触发源是打印数据下发；M 码为可选的手动补贴</td></tr>
+    <tr><td>2</td><td>打印机接口类型与协议</td><td><span class="tag t-wait">仍待确认</span></td><td>15 芯未留通讯针，通讯走打印机自身接口；需 IP/端口或串口参数</td></tr>
+    <tr><td>3</td><td>就绪/打印中/完成 信号的点数与脉宽</td><td><span class="tag t-must">部分补齐</span></td><td>点位已明确（X2~X7）；<b>电平/常开常闭/脉宽仍需现场量</b></td></tr>
+    <tr><td>4</td><td>“启动贴标”输出是保持型还是脉冲型</td><td><span class="tag t-no">已补齐</span></td><td>YA/YB/YC/YD/YE 均为“开→关”两态保持（步进式），非脉冲</td></tr>
+    <tr><td>5</td><td>缺纸/卡标/门开报警点</td><td><span class="tag t-must">未补齐</span></td><td>15 芯里没有报警针；只能靠 X7 双向超时判故障（见 2.3-③）</td></tr>
+    <tr><td>6</td><td>允许等待完成的最长时间</td><td><span class="tag t-wait">仍待确认</span></td><td>步 2 与步 7 两个方向的超时阈值需现场实测后定</td></tr>
+    <tr><td>7</td><td>整料方式（气缸 / 吸盘）</td><td><span class="tag t-wait">仍待确认</span></td><td>15 芯里未提；对应 <code>Mod.ArrangeType</code>，先别动</td></tr>
+    <tr><td>8</td><td>贴标目标坐标与允许偏差</td><td><span class="tag t-wait">仍待确认</span></td><td>机构已明确（XY 定位 + 旋转 90°）；数值需实贴后定</td></tr>
+    <tr><td>9</td><td>真空度与吸附/破真空时间</td><td><span class="tag t-must">部分补齐</span></td><td>时序已明确（步 2 开 YE、步 6 关）；<b>时间与真空度需实测</b></td></tr>
+    <tr><td>10</td><td>吹气时机与气压</td><td><span class="tag t-no">已补齐</span></td><td>步 2 开 YD、步 3 关；气压值仍需确认</td></tr>
+    <tr><td>11</td><td>标签纸规格与内容字段</td><td><span class="tag t-wait">仍待确认</span></td><td>对应 <code>LabelWidth/Height</code> 与 .frx 模板</td></tr>
+    <tr><td>12</td><td>标签文件命名与生成方</td><td><span class="tag t-wait">仍待确认</span></td><td>对应 <code>ProcessingType</code>/<code>LableSign</code></td></tr>
+    <tr><td>13</td><td>条码规则</td><td><span class="tag t-wait">仍待确认</span></td><td>与 X7 无关（X7 是标签有无，不是条码）</td></tr>
+    <tr><td>14</td><td>贴标机占用 IO 清单</td><td><span class="tag t-no">已补齐</span></td><td>5 出（YA/YB/YC/YD/YE）+ 6 入（X2~X7）+ 24V/0V，11/12 备用</td></tr>
   </tbody>
 </table>
 
-<h2>七、现场只读采集清单（今天下午可直接执行）</h2>
+<h2>八、现场只读采集清单</h2>
 <p style="color:var(--sub);font-size:12.8px;margin:0 0 8px">以下均为<b>只读</b>命令，仅读取与打印，不改任何文件。建议把输出连同下一节的复验记录一起留档。</p>
 <table>
   <thead><tr><th style="width:56px">#</th><th style="width:150px">要确认的事</th><th>只读命令（PowerShell，管理员）</th></tr></thead>
@@ -612,7 +880,44 @@
   </tbody>
 </table>
 
-<h2>八、验收现象与复验步骤（草案）</h2>
+<h2>九、今天下午现场验证顺序（按此顺序执行）</h2>
+<div class="note" style="border-style:solid;border-color:#e2b9b3">
+  <b>安全前置：</b>YC/YB 为<b>双电控阀、断电不复位</b>，接线与点动前必须“断气 + 断使能 + 手离机构”；S8 不建议硬试两路同时得电（有卡阀/烧线圈风险），改为在软件侧做好互斥后再验证。所有步骤均在<b>不带板、Z 抬起</b>状态下先走一遍。
+</div>
+<table>
+  <thead><tr><th style="width:56px">序</th><th style="width:200px">步骤</th><th style="width:330px">怎么做</th><th>通过标准（不通过就记为该行的“必改”证据）</th></tr></thead>
+  <tbody>
+    <tr><td>S0</td><td><b>定主控</b>（最关键，先做）</td>
+      <td><code>Select-String -Path D:\Weihong\NcStudio\OEMConfig\Tocs\Auto.plc -Pattern 'X2|X3|X4|X5|X6|X7|YA|YB|YC|YD|YE|贴标|Label' -Encoding Default</code></td>
+      <td>能明确回答“10 步时序是否已在 PLC 里”：<b>有</b>→走门一（必改 0，只做点位映射）；<b>没有</b>→走门二（必改 1，Auto.plc 新增 10 步）</td></tr>
+    <tr><td>S1</td><td>定点位余量（只读）</td><td>读 <code>OEMConfig\IOMap.cfg</code>：统计已用输入/输出与剩余；顺带记下 <code>Vacuo</code> 的实际 Y 点</td>
+      <td>能列出 5 出 6 入的<b>候选分配表</b>（含 EX31A 备用点），且不与已用的 Y02/Y09/Y10/Y11/Y17、EX31A.Y03 冲突</td></tr>
+    <tr><td>S2</td><td>定参数现值（只读）</td><td>读 ActiveConfig 参数与 <code>MultiTaskManageConfig.lua</code>，抄下 <code>ArrangeType</code>、<code>ProcessingType</code>、<code>AdsorptionDelay</code>、<code>BreakDelay</code>、<code>Cs_*</code> 现值</td>
+      <td>8 个关键参数现值全部拿到，能判断“改参数能不能解决”</td></tr>
+    <tr><td>S3</td><td>断电验线</td><td>万用表量 15 芯对 24V/0V 的通断与短路；确认 11/12 悬空、4/5 极性</td>
+      <td>15 针去向清楚、无短路；确认输出公共端极性（决定 Y 点是高有效还是低有效）</td></tr>
+    <tr><td>S4</td><td>输出单点动<br><b>顺序：YB → YC → YA → YE → YD</b></td><td>IO 诊断逐点强制，<b>每次只点一个、点完复位</b>（先 YB 保证在退回位，再 YC 下压）</td>
+      <td>① 每个动作方向正确 ② YA 断开后吸头自动回 0° 且 <b>X3 变 1</b> ③ YC 下压到 <b>X6=1</b> ④ YB 退回后 <b>X5=1</b></td></tr>
+    <tr><td>S5</td><td>输入单点校验</td><td>手动触发每个传感器（推气缸/挡光/放标签），在 IO 诊断看对应点是否翻转，记录常开/常闭</td>
+      <td>X2~X7 六点全部可用；<b>X2 仅在“允许旋转位”为 1</b>；记录 X2 与 X6 是否可能同时为 1（若会同时，互锁必须改写）</td></tr>
+    <tr><td>S6</td><td>X7 专项与延时实测</td><td>放一张标签到吸头看 X7；取走再看。用 Log 时间戳量“YD 开 → X7=1”的实测间隔</td>
+      <td>X7 放标签=1、取走=0（NPN 低有效已确认）；得到<b>步 2 延时</b>与<b>步 7 延时</b>的建议值</td></tr>
+    <tr><td>S7</td><td><b>顺序互锁验证</b></td><td>不带板：先强制 YC=1，再给 YA=1；观察是否被阻止、或机械是否干涉</td>
+      <td><b>应被阻止</b>。当前若不被阻止 → 即 2.3-① 的必改证据（撞机风险）</td></tr>
+    <tr><td>S8</td><td>双电控互斥（<b>谨慎，可跳过</b>）</td><td>不建议同时给 YB=1、YC=1 硬试；先在软件/PLC 做互斥，再在<b>断气</b>状态下单独确认两路不同时为 1</td>
+      <td>任何时刻 YB 与 YC 不同时为 1；断电后记录气缸停在哪一位置（评估急停处置）</td></tr>
+    <tr><td>S9</td><td>空跑一张</td><td>Z 抬起/空板，跑一个含贴标文件的单张任务，用 Log 或录像记录 10 步</td>
+      <td>顺序与《SE动作流程说明》逐步一致（YD+YE→YC→X2→YC↑+YA→X4→YC→X6→保压→YB→X7 消失→X3→YB→X5），无卡步</td></tr>
+    <tr><td>S10</td><td>实贴一张并量偏差</td><td>正常放板贴一张，量标签中心与板边偏差，截图任务状态列</td>
+      <td>偏差在确认值内；状态走到 <code>LabelCompleted</code>；对外完成信号在<b>整板结束</b>才出</td></tr>
+    <tr><td>S11</td><td><b>三个异常（必做）</b></td><td>① 不装标签纸 ② 让标签粘住不脱 ③ 拔掉 X7 信号线</td>
+      <td>三种情况都应在设定时间内<b>停机报警</b>。当前预期“不报警/傻等” → 即 2.3-③ 的必改证据</td></tr>
+    <tr><td>S12</td><td>回填本清单</td><td>把 S1~S11 实测值填进第二节 2.1/2.2 与第五节 24~32 行</td>
+      <td>「硬件要求 / 待现场确认」列全部清零，可直接作为开发执行单</td></tr>
+  </tbody>
+</table>
+
+<h2>十、验收现象与复验步骤</h2>
 <table>
   <thead><tr><th style="width:56px">#</th><th style="width:230px">场景</th><th style="width:400px">应看到的现象（验收标准）</th><th>复验步骤</th></tr></thead>
   <tbody>
@@ -626,7 +931,7 @@
   </tbody>
 </table>
 
-<h2>九、证据索引（可复核）</h2>
+<h2>十一、证据索引（可复核）</h2>
 <div class="kv">
   <b>脚本层</b><span><code>02_交付件\20261218_客户机补丁包\files\C\UI\ScriptCommands.lua</code>（2419 行，GBK 无 BOM）· <code>...\UI\UserScriptCommands.lua</code>（100 行）· <code>...\UI\Scripts\Scripts.lua</code>（2367 行）· <code>...\Bin\Boot.lua</code>（210 行）· <code>...\Tocs\Project\Project.toc</code>（521 行）· <code>...\Tocs\{CylinderMagazine,User}\CylinderMagazine.ncprog</code></span>
   <b>配置层</b><span><code>...\files\D\OEMConfig\StubCommands.zua</code>（72 行）· <code>03_定制与补丁\历史补丁\20261217_现场补丁\StubCommands.zua</code>（同内容）· <b>IOMap.cfg / Auto.plc / App.cfg / Connection.cfg / Tocs.lua / MultiTaskManageConfig.lua 仓库内不存在</b>（<code>git log --all --name-only</code> 亦无）</span>
@@ -639,7 +944,7 @@
 
 <div class="foot">
   本清单为只读检查结果，未修改 NcStudioRepo 与 WH 中任何既有文件；本文件为新增文档，位于 <code>/workspace/WH-xdj3juae/docs/20261223_贴标功能差异对照清单.html</code>。<br>
-  硬件侧资料到位后，只需回填主表第 4 列与第 6 列，即可直接作为开发执行单；当前建议顺序：<b>先用第七节采集现场真实点位与参数 → 再用第三节第 7/8/10/11 行调参复验 → 最后判断第 2 行是否补 1 行 M 码绑定</b>。
+  打印机侧硬件资料已于 2026-12-23 补入（第二节），主表第 4 列已按 15 芯接口与 10 步流程回填，新增 24~32 行覆盖 9 个“软件侧确无实现”的信号与约束。<b>当前唯一的分叉点是“10 步时序在不在 Auto.plc 里”</b>：在 → 必改 0（只做点位映射）；不在 → 必改 1（Auto.plc 新增时序，含 X2 顺序互锁、YC/YB 双电控互斥、X7 双向超时报警、保压延时参数）。<b>今天下午按第九节 S0→S12 顺序执行</b>，S0 先定主控，S7/S11 两步是判定“必改”的关键证据。
 </div>
 
 </div>
