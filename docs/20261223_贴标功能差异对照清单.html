@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>贴标功能差异对照清单 · NcStudio 15.570.429 · LD21E+EX31A</title>
+<style>
+  :root{
+    --ink:#1b2430; --sub:#5b6b7f; --line:#dfe6ef; --bg:#f6f8fb; --card:#fff;
+    --must:#c0392b; --wait:#b8801a; --no:#2f7d4f; --conf:#8d5b00; --info:#2a5f9e;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:14px/1.65 -apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif}
+  .wrap{max-width:1600px;margin:0 auto;padding:28px 22px 80px}
+  header.top{background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px 26px;margin-bottom:18px}
+  h1{margin:0 0 6px;font-size:23px;letter-spacing:.3px}
+  .meta{color:var(--sub);font-size:13px;line-height:1.9}
+  .meta b{color:var(--ink);font-weight:600}
+  h2{font-size:17px;margin:30px 0 10px;padding-left:10px;border-left:4px solid var(--info)}
+  h3{font-size:14.5px;margin:20px 0 8px;color:#243447}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+  .lead{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 4px}
+  .lead div{background:#fff;border:1px solid var(--line);border-left:4px solid var(--info);border-radius:8px;padding:12px 14px}
+  .lead div.warn{border-left-color:var(--wait)}
+  .lead div.bad{border-left-color:var(--must)}
+  .lead div.ok{border-left-color:var(--no)}
+  .lead b{display:block;font-size:13px;margin-bottom:4px}
+  .lead span{color:#33414f;font-size:13px}
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);
+    border-radius:8px;overflow:hidden;font-size:12.7px}
+  caption{caption-side:top;text-align:left;color:var(--sub);font-size:12.5px;padding:0 0 8px}
+  th,td{border-bottom:1px solid var(--line);border-right:1px solid #eef2f7;padding:8px 10px;vertical-align:top;text-align:left}
+  th{background:#eef3fa;font-weight:600;color:#22364d;position:sticky;top:0;z-index:2;white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  td:last-child,th:last-child{border-right:none}
+  tbody tr:nth-child(even){background:#fbfcfe}
+  code,.mono{font-family:"Cascadia Mono",Consolas,"Courier New",monospace;font-size:12.2px}
+  code{background:#eef2f7;padding:1px 4px;border-radius:4px;color:#1f3a5f;word-break:break-all}
+  .tag{display:inline-block;padding:1px 7px;border-radius:20px;font-size:11.5px;font-weight:600;white-space:nowrap}
+  .t-no{background:#e6f4ec;color:var(--no);border:1px solid #bfe3cd}
+  .t-wait{background:#fdf3e0;color:var(--wait);border:1px solid #f0dcb4}
+  .t-must{background:#fbeae8;color:var(--must);border:1px solid #f2c7c2}
+  .t-conf{background:#f6efe2;color:var(--conf);border:1px solid #e5d7bd}
+  .t-info{background:#eaf1fa;color:var(--info);border:1px solid #c9dbf2}
+  .absent{color:var(--must);font-weight:600}
+  .note{background:#fff;border:1px dashed #c9d6e6;border-radius:8px;padding:12px 14px;color:#3a4a5c;font-size:13px;margin:12px 0}
+  .note b{color:var(--must)}
+  ol,ul{margin:8px 0 8px 22px;padding:0}
+  li{margin:4px 0}
+  details{background:#fff;border:1px solid var(--line);border-radius:8px;margin:8px 0;padding:10px 14px}
+  summary{cursor:pointer;font-weight:600;color:#22364d}
+  table.compact th{position:static}
+  .scroll{max-height:520px;overflow:auto;border-radius:8px}
+  .foot{margin-top:26px;color:var(--sub);font-size:12.5px;border-top:1px solid var(--line);padding-top:12px}
+  .kv{display:grid;grid-template-columns:170px 1fr;gap:4px 12px;font-size:13px}
+  .kv b{color:#243447}
+  @media (max-width:1100px){.lead{grid-template-columns:1fr}}
+  @media print{body{background:#fff}.wrap{max-width:none;padding:0}th{position:static}.scroll{max-height:none;overflow:visible}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <h1>贴标功能差异对照清单（只读检查）</h1>
+  <div class="meta">
+    <b>机型/版本：</b>NcStudio 15.570.429 · Setup-Generic_X1X2YZ1Z2 · 控制器 LD21E + EX31A · 现场 <code>C:\Program Files\Weihong\NcStudio</code> + <code>D:\Weihong\NcStudio</code><br>
+    <b>检查日期：</b>2026-12-23 &nbsp;|&nbsp; <b>检查方式：</b>只读；未修改任何文件（本清单为新增文档，存于 WH 仓库 <code>docs\</code>）<br>
+    <b>检查范围：</b>NcStudioRepo（全部 46 个入库文件，不含 .git）· WH（空骨架，5 个 <code>.gitkeep</code>）· <code>/data/user/resources</code>（2 份团队知识库）<br>
+    <b>优先级口径：</b>沿用软件自带逻辑优先；只有交付确实必须改的才列「必须改」
+  </div>
+</header>
+
+<h2>一、先看结论</h2>
+<div class="lead">
+  <div class="bad">
+    <b>1. 两个仓库里没有贴标模块的“实现代码”</b>
+    <span>NcStudioRepo 入库的 12 个脚本/配置文件中，贴标逻辑 <b>0 处</b>（<code>ScriptCommands.lua</code>、<code>UserScriptCommands.lua</code>、<code>Scripts.lua</code>、<code>Boot.lua</code>、<code>Project.toc</code>、2 个 <code>CylinderMagazine.ncprog</code> 均已逐行检索）。WH 仓库只有 <code>.gitkeep</code> 空骨架。贴标相关线索 <b>全部来自一份英文资源文件</b>（<code>StringResources.en-US.resx</code>，103 个键）。</span>
+  </div>
+  <div class="bad">
+    <b>2. “软件自带的端口参数”本体文件一个都没留档</b>
+    <span><code>IOMap.cfg</code>、<code>Tocs\Auto\Auto.plc</code>、<code>App.cfg</code>、<code>Connection.cfg</code>、<code>Tocs.lua</code>、<code>MultiTaskManageConfig.lua</code> 在仓库中<b>均不存在</b>（含 git 全历史，从未入库）。因此「端口命令 <code>#LD21E.Yxx</code> / <code>#EX31A.Yxx</code>」目前只能引用知识库里已有的 6 个占用点，贴标实际点位<b>必须现场机读取</b>。</span>
+  </div>
+  <div class="warn">
+    <b>3. 硬件资料缺失，硬件要求一律标“待确认”</b>
+    <span><code>/data/user/resources</code> 只有《当前机型定制说明.md》《已知Bug与修复记录.md》，<b>没有</b>打印机/贴标机接口定义、参数表、通讯协议。主表「硬件要求」列 100% 为待确认，并已单列 14 项需向硬件方索取的字段（见第六节）。</span>
+  </div>
+  <div class="ok">
+    <b>4. 按“沿用优先”预判：必须改 0 项，“大概率要补配置” 1 项</b>
+    <span>唯一高概率必需项：<b>贴标 M 功能码未绑定到面板 K 键</b>（<code>MCodeCommandsBinding.K1~K34</code> 全为 <code>nil</code>），补 1 行绑定即可，不动逻辑。其余 22 项均为「先调参数/先改点位映射」，不改软件逻辑。</span>
+  </div>
+</div>
+
+<div class="note">
+  <b>形态判断（重要）：</b>贴标在本机型不是独立 Tocs 模块，而是内置在 <b>“多文件任务（MultiFilesTask）+ 双工位（Cs_*）”</b> 这条产线里——依据：资源键出现 <code>MultiFilesTask.LabelProcessing/LabelCompleted/LabelAbnormal</code>、工位握手 <code>Mod.In_gwyi/Out_gwywc</code>、工位位置 <code>Mod.Delay.Cs_gwygzwzX/Y/B</code>；而知识库记录的激活模块清单里<b>没有</b> Label/Labeling 模块，<code>Tocs.lua</code> 也只覆盖 <code>Auto</code>、<code>BandSwitch</code>。<span class="mono">→ 需现场用 <code>_DAC\ncprog_files.lua</code> 核对实际加载项（清单见第五节）。</span>
+</div>
+
+<h2>二、三层覆盖度矩阵（留档情况）</h2>
+<table>
+  <caption>结论：脚本层“有文件但无贴标逻辑”；配置层“只有按键表，没有 IO/PLC”；多语言层“英文全、中文与面板配置无贴标项”。</caption>
+  <thead><tr><th style="width:90px">层级</th><th style="width:230px">本需求要查的文件</th><th style="width:110px">仓库是否留档</th><th>实际情况与证据</th></tr></thead>
+  <tbody>
+    <tr><td rowspan="4">脚本层</td><td><code>UI\ScriptCommands.lua</code></td><td><span class="tag t-no">已留档</span></td><td>2419 行，内置命令框架（<code>IsPortButton</code> / <code>IsChecked</code> / <code>Execute</code>）；<b>无贴标命令</b>；末尾 L2419 <code>dofile UserScriptCommands.lua</code> 为定制挂载点</td></tr>
+    <tr><td><code>UI\UserScriptCommands.lua</code></td><td><span class="tag t-no">已留档</span></td><td>100 行，仅 6 个输出端口命令（PosCyl/Vacuo2/Blow1/Blow2/FDoor/VacuumCleaner）；<b>无贴标命令</b></td></tr>
+    <tr><td><code>*.ncprog</code>（CylinderMagazine ×2）</td><td><span class="tag t-no">已留档</span></td><td>气缸刀库流程，<b>无贴标相关</b>；但提供可复用的“<code>Pause{P = 延时}</code> + 到位检测”时序范式</td></tr>
+    <tr><td><code>Bin\Boot.lua</code></td><td><span class="tag t-no">已留档</span></td><td>L155/L173 的 <code>FormatStubFile</code>/<code>FormatMCodeFile</code> 会把 <code>MCodeBindings.ncprog</code> 拼进加载清单 → <b>贴标 M 码的绑定入口在这里</b></td></tr>
+    <tr><td rowspan="5">配置层</td><td><code>OEMConfig\IOMap.cfg</code></td><td><span class="tag t-must">未留档</span></td><td class="absent">仓库无此文件（全历史无）；贴标输入/输出点位无法静态确认</td></tr>
+    <tr><td><code>Tocs\Auto\Auto.plc</code></td><td><span class="tag t-must">未留档</span></td><td class="absent">仓库无此文件；仅知识库记录了 3 个急停源</td></tr>
+    <tr><td><code>OEMConfig\StubCommands.zua</code></td><td><span class="tag t-no">已留档</span></td><td>72 行，K1~K34 全绑定，<b>仅 K4、K5 为空闲</b>；<code>MCodeCommandsBinding.K1~K34</code> 全 <code>nil</code></td></tr>
+    <tr><td><code>OEMConfig\Tocs.lua</code> / <code>App.cfg</code> / <code>Connection.cfg</code></td><td><span class="tag t-must">未留档</span></td><td class="absent">仓库无；版本与控制器信息来自知识库记录</td></tr>
+    <tr><td><code>MultiTaskManageConfig.lua</code>（多任务/贴标配置）</td><td><span class="tag t-must">未留档</span></td><td class="absent">仅能从资源键 <code>MultiFilesTask.ConfigrationFailed</code>（“Failed to read the configuration file, please check the MultiTaskManageConfig.lua file”）确认其存在</td></tr>
+    <tr><td rowspan="3">多语言层</td><td><code>StringResources.en-US.resx</code></td><td><span class="tag t-no">已留档</span></td><td>35908 行 / 11918 条；<b>贴标相关 103 个键</b>（第 3.3 节全列）。与 20261217 英文补丁相比仅 1 处差异（<code>Cleaner</code>→<code>Vacuum Cleaner</code>）→ 贴标键均为原厂内容，团队未改过</td></tr>
+    <tr><td><code>StringResources.zh-CN.resx</code></td><td><span class="tag t-must">未留档</span></td><td class="absent">仓库无中文主资源；中文界面文案无法静态核对（现场是 zh-CN）</td></tr>
+    <tr><td><code>PanelConfig.zh/en.resx</code> + <code>GeneralCommands.xml</code></td><td><span class="tag t-no">已留档</span></td><td>1192 行 / 20 行；<b>无任何贴标项</b>（面板配置只服务于 NcConfig 的下拉，贴标按钮不在此处）</td></tr>
+  </tbody>
+</table>
+
+<h2>三、软件侧现状（贴标相关）</h2>
+
+<h3>3.1 脚本层：命令 / 触发条件 / 时序 / 状态流转</h3>
+<table>
+  <thead><tr><th style="width:150px">项目</th><th style="width:170px">现状</th><th>证据（文件 / 行）</th><th style="width:300px">对本需求的影响</th></tr></thead>
+  <tbody>
+    <tr><td>贴标按钮命令</td><td><b>不存在</b></td><td><code>ScriptCommands.lua</code> 全文件；<code>UserScriptCommands.lua</code> L1-100</td><td>若要手动“贴一张”按钮，需新增命令（K4/K5 空闲）</td></tr>
+    <tr><td>真空泵命令 Vacuo</td><td>读写 <code>Phoenix.G.AutoOption.Vacuo</code>（同一成员，绝对开关）</td><td><code>ScriptCommands.lua</code> L304-317</td><td>贴标吸附优先复用该命令，不新建</td></tr>
+    <tr><td>真空泵2 / 吹气1 / 吹气2 / 定位气缸 / 前门 / 吸尘器</td><td>读写 <code>AutoOption.Vacuo2/Blow1/Blow2/PosCyl/FDoor/VacuumCleaner</code></td><td><code>UserScriptCommands.lua</code> L7-100</td><td>吹气脱标可直接复用 Blow1/Blow2</td></tr>
+    <tr><td>对刀吹气 BlowOn</td><td>读写 <code>#Ch0.MicroSets[0].BlowOn</code>（另一套寻址）</td><td><code>ScriptCommands.lua</code> L1862-1878</td><td>注意：与 Blow1/Blow2 不是同一个量，勿混用</td></tr>
+    <tr><td>贴标触发入口（自动）</td><td>多任务生效时走 <code>Target.Tasks.StartEx</code></td><td><code>Scripts.lua</code> L1889-1896；L2114 断点继续同判据</td><td><b>当前实际生效的调用路径</b>：加工键 → Tasks 模块 → 贴标文件按序执行</td></tr>
+    <tr><td>贴标 M 功能码</td><td>资源里有 <code>MFunctionDesc.GetAndPasteLabel = labeling</code>；绑定表全空</td><td><code>StubCommands.zua</code> L36-69；<code>Boot.lua</code> L173-189</td><td>M 码贴标目前<b>无面板绑定</b>，见主表第 2 行</td></tr>
+    <tr><td>时序范式（可复用）</td><td><code>Pause{P = 延时}</code> + <code>Cylinder.CylPushOutDetect()</code> 到位检测 + 报警</td><td><code>CylinderMagazine.ncprog</code> L110-150</td><td>贴标等信号/延时优先照此写法，不引入新机制</td></tr>
+    <tr><td>贴标状态流转</td><td><code>LabelProcess</code> / <code>LabelAbnormal</code> / <code>LabelCompleted</code>，与 <code>Front/Back/Load/Unload</code> 状态并列</td><td><code>StringResources.en-US.resx</code> L4294-4300（资源侧证据）</td><td>状态机在程序内部，脚本层不可见；现场以任务列表“状态”列为准</td></tr>
+    <tr><td>急停/安全逻辑</td><td>脚本层仅 <code>StateCheck()</code> 判非空闲拦截</td><td><code>ScriptCommands.lua</code> L1-10</td><td>贴标按钮也应加同样拦截（保持一致性）</td></tr>
+  </tbody>
+</table>
+
+<h3>3.2 配置层：IO 点位 / K 键位 / 模块覆盖 / 急停源</h3>
+<table>
+  <caption>点位数据来源：知识库《当前机型定制说明.md》（仓库内无 IOMap.cfg，无法复核全表；带 ★ 为贴标最可能复用点）。</caption>
+  <thead><tr><th style="width:170px">项</th><th style="width:150px">点位 / 键位</th><th style="width:110px">方向</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td>真空泵1 Vacuo</td><td>原有映射（未留档具体 Y 点）</td><td>输出</td><td>★ 吸附贴标用；点未知，需现场读</td></tr>
+    <tr><td>真空泵2 Vacuo2</td><td><code>#LD21E.Y09</code></td><td>输出</td><td>★ 第二路吸附</td></tr>
+    <tr><td>吹气1 Blow1</td><td><code>#LD21E.Y11</code></td><td>输出</td><td>★ 吹气脱标候选</td></tr>
+    <tr><td>吹气2 Blow2</td><td><code>#EX31A.Y03</code></td><td>输出</td><td>★ 扩展模块上的第二路吹气</td></tr>
+    <tr><td>定位气缸 PosCyl</td><td><code>#LD21E.Y02</code></td><td>输出</td><td>★ 板件定位</td></tr>
+    <tr><td>前门气缸 FDoor</td><td><code>#LD21E.Y17</code></td><td>输出</td><td>—</td></tr>
+    <tr><td>吸尘器 VacuumCleaner</td><td><code>#LD21E.Y10</code></td><td>输出</td><td>—</td></tr>
+    <tr><td>输入点（X）</td><td colspan="2" class="absent">未留档</td><td>贴标的“就绪/完成/报警”输入点全在这里，必须现场读取</td></tr>
+    <tr><td>K 键位（面板）</td><td>K1~K34</td><td>—</td><td>已全部绑定；<b>仅 K4、K5 为空（nil）</b>；上/下两排重复：K1↔K18、K2↔K19 … K17↔K34</td></tr>
+    <tr><td>贴标相关按键</td><td>K12/K29 Vacuo、K13/K30 Vacuo2、K14/K31 Blow1、K15/K32 Blow2、K17/K34 PosCyl</td><td>—</td><td>★ 现有可用的贴标操作键（无需新增）</td></tr>
+    <tr><td>M 码按键绑定</td><td><code>MCodeCommandsBinding.K1~K34</code></td><td>—</td><td>全部 <code>nil</code> → 贴标 M 功能码未绑定</td></tr>
+    <tr><td>模块覆盖 Tocs.lua</td><td><code>Auto</code>、<code>BandSwitch</code> → <code>OEMConfig\Tocs\</code></td><td>—</td><td>无 Label 覆盖项；<code>Tasks</code>/<code>User</code>/<code>Stub</code> 走程序目录</td></tr>
+    <tr><td>急停源 Auto.plc</td><td><code>EstopSource[EStopOn1]</code>←GantryEStopOn；<code>[EStopOn2]</code>←HandwheelEStopOn；<code>[EStopOn3]</code>←GrateingOn(光幕)</td><td>—</td><td>仅 3 源，<b>无贴标互锁</b>；文件未留档，内容来自知识库</td></tr>
+  </tbody>
+</table>
+
+<h3>3.3 多语言层：贴标相关资源键全量（103 个唯一键，下表 104 行含 1 条重复）</h3>
+<p style="color:var(--sub);font-size:12.8px;margin:0 0 6px">文件：<code>02_交付件\20261218_客户机补丁包\files\C\Bin\Resources\StringResources.en-US.resx</code>（UTF-8 BOM，已确认原厂内容）。中文主资源未留档，中文文案一栏现场核对。</p>
+
+<details open>
+<summary>A. 贴标任务状态与提示（7 条）</summary>
+<div class="scroll"><table class="compact">
+<thead><tr><th style="width:70px">行号</th><th style="width:420px">键名</th><th>英文值 / 含义</th></tr></thead>
+<tbody>
+<tr><td>4294</td><td><code>MultiFilesTask.LabelProcessing</code></td><td>LabelProcess — 贴标中</td></tr>
+<tr><td>4297</td><td><code>MultiFilesTask.LabelAbnormal</code></td><td>LabelAbnormal — 贴标异常</td></tr>
+<tr><td>4300</td><td><code>MultiFilesTask.LabelCompleted</code></td><td>LabelCompleted — 贴标完成</td></tr>
+<tr><td>4321</td><td><code>MultiFilesTask.NotDistinguishLabel</code></td><td>不识别为标签文件，无法添加，请确认贴标文档标识</td></tr>
+<tr><td>4336</td><td><code>MultiFilesTask.FoldNoExistsLable</code></td><td>文件夹内没有标签文件，请确认</td></tr>
+<tr><td>4342</td><td><code>MultiFilesTask.LabelUIShowName</code></td><td>Labeling file: {0} — 任务列表里贴标文件显示名</td></tr>
+<tr><td>4645</td><td><code>MultiFilesTask.CustomLabelFilePathIsEmpty</code></td><td>用了自定义路径但未设置 CustomLabelFilePath</td></tr>
+</tbody></table></div>
+</details>
+
+<details>
+<summary>B. 贴标文件识别与路径（20 条，含 1 条与 A 重复计）</summary>
+<div class="scroll"><table class="compact">
+<thead><tr><th style="width:70px">行号</th><th style="width:420px">键名</th><th>英文值 / 含义</th></tr></thead>
+<tbody>
+<tr><td>4429</td><td><code>Param.RelativePosition</code></td><td>切割文件的相对路径（同级为空，上级用 <code>..\</code>）</td></tr>
+<tr><td>4432</td><td><code>Param.RelativePosition_Desc</code></td><td>同上说明</td></tr>
+<tr><td>4435</td><td><code>Param.CutName</code></td><td>切割文件对应的贴标文件名</td></tr>
+<tr><td>4438</td><td><code>Param.CutName_Desc</code></td><td>示例：切割 XXX.nc → 贴标 Label.cyc</td></tr>
+<tr><td>4564</td><td><code>Param.LableSign</code></td><td>标签标识（<b>原厂拼写 Lable</b>）</td></tr>
+<tr><td>4567</td><td><code>Param.LableSign_Desa</code></td><td>同上说明</td></tr>
+<tr><td>4570</td><td><code>Param.LableSign_Desa_Multi</code></td><td>多个用 <code>;</code> 分隔；仅“贴标+切割”软件有效</td></tr>
+<tr><td>4573</td><td><code>Param.UseCustomPath</code></td><td>是否用自定义路径（0 否 / 1 是，cyc 与标签图一起）</td></tr>
+<tr><td>4576</td><td><code>Param.UseCustomPath_Desa</code></td><td>同上说明</td></tr>
+<tr><td>4579</td><td><code>Param.CustomImagePath</code></td><td>自定义标签图片路径</td></tr>
+<tr><td>4582</td><td><code>Param.CustomImagePath_Desa</code></td><td>标签图与预览图所在路径</td></tr>
+<tr><td>4591</td><td><code>Param.CustomLabelFilePath</code></td><td>清单（List）标签文件路径</td></tr>
+<tr><td>4594</td><td><code>Param.CustomLabelFilePath_Desa</code></td><td>仅 List 文件加载时生效</td></tr>
+<tr><td>4603</td><td><code>Param.LoadFilesInDirOfModel</code></td><td>按目录加载类型</td></tr>
+<tr><td>4606</td><td><code>Param.LoadFilesInDirOfModel_Desc</code></td><td>0 全部 / 1 只切割 / 2 只贴标</td></tr>
+<tr><td>4609</td><td><code>Param.LoadFilesInDirOfModel_Desc1</code></td><td>0 全部 / 1 只切割 / 2 只贴标 / 3 只 xml</td></tr>
+<tr><td>4636</td><td><code>Param.ProcessingType</code></td><td>加工类型</td></tr>
+<tr><td>4639</td><td><code>Param.ProcessingType_Desa</code></td><td>0 nc（不贴标）/ 1 cyc（只贴标）/ 2 cyc（贴标+切割）</td></tr>
+<tr><td>4642</td><td><code>MultiFilesTask.CustomImagePathIsEmpty</code></td><td>用了自定义路径但未设置 CustomImagePath</td></tr>
+<tr><td>4645</td><td><code>MultiFilesTask.CustomLabelFilePathIsEmpty</code></td><td>（同 A）</td></tr>
+</tbody></table></div>
+</details>
+
+<details>
+<summary>C. 打印引擎（3 条）</summary>
+<div class="scroll"><table class="compact">
+<thead><tr><th style="width:70px">行号</th><th style="width:420px">键名</th><th>英文值 / 含义</th></tr></thead>
+<tbody>
+<tr><td>8071</td><td><code>Param.DescEnable</code></td><td><b>Printer enable。</b>（打印使能开关的说明；注意句尾是全角句号，属原厂瑕疵）</td></tr>
+<tr><td>18018</td><td><code>Prog.CheckSettingPrinter</code></td><td>CheckSettingPrinter — 打印参数校验提示</td></tr>
+<tr><td>18021</td><td><code>Prog.PrintEngineIsNoEnable</code></td><td>PrintEngine is no Enable — 打印引擎未启用</td></tr>
+</tbody></table></div>
+</details>
+
+<details>
+<summary>D. 标签模板与尺寸（13 条）</summary>
+<div class="scroll"><table class="compact">
+<thead><tr><th style="width:70px">行号</th><th style="width:420px">键名</th><th>英文值 / 含义</th></tr></thead>
+<tbody>
+<tr><td>642</td><td><code>Wood.UI.Controls.LabelLengthX</code></td><td>Label X size — 标签图元 X 尺寸</td></tr>
+<tr><td>645</td><td><code>Wood.UI.Controls.LabelLengthY</code></td><td>Label Y size</td></tr>
+<tr><td>9991</td><td><code>LabelHelper.LabelLoad</code></td><td>Import — 模板导入</td></tr>
+<tr><td>9996</td><td><code>LabelHelper.LabelSave</code></td><td>Export — 模板导出</td></tr>
+<tr><td>9999</td><td><code>LabelHelper.LabelDelete</code></td><td>Delete</td></tr>
+<tr><td>10002</td><td><code>LabelHelper.LabelEdit</code></td><td>Label Edit — 标签编辑</td></tr>
+<tr><td>10005</td><td><code>LabelHelper.IsCheck</code></td><td>Select All</td></tr>
+<tr><td>10008</td><td><code>LabelHelper.Name</code></td><td>Template Name</td></tr>
+<tr><td>10011</td><td><code>LabelHelper.LabelWidth</code></td><td>Label Width</td></tr>
+<tr><td>10014</td><td><code>LabelHelper.LabelHeight</code></td><td>Label height</td></tr>
+<tr><td>10017</td><td><code>LabelHelper.DefaultItem</code></td><td>Default</td></tr>
+<tr><td>10020</td><td><code>LabelHelper.LabelPreview</code></td><td>Label Preview</td></tr>
+<tr><td>10023</td><td><code>LabelHelperViewmode。FileMode</code></td><td>Template Files (*.frx) — <b>键名含全角句号</b>，原厂拼写</td></tr>
+</tbody></table></div>
+</details>
+
+<details>
+<summary>E. 贴标机 / 双工位信号与参数（19 条）</summary>
+<div class="scroll"><table class="compact">
+<thead><tr><th style="width:70px">行号</th><th style="width:420px">键名</th><th>英文值 / 含义</th></tr></thead>
+<tbody>
+<tr><td>30806</td><td><code>Mod.ArrangeType</code></td><td>Whole material method — 整料方式</td></tr>
+<tr><td>30809</td><td><code>Mod.ArrangeType_Desc</code></td><td><b>贴标机：0=气缸整料，1=吸盘整料</b></td></tr>
+<tr><td>34823</td><td><code>Mod.In_fw</code></td><td>复位（M 输入）</td></tr>
+<tr><td>34826</td><td><code>Mod.In_gwyi</code></td><td>工位1 开始输入信号</td></tr>
+<tr><td>34829</td><td><code>Mod.In_gwer</code></td><td>工位2 开始输入信号</td></tr>
+<tr><td>34832</td><td><code>Mod.Out_gwywc</code></td><td>工位1 完成输出</td></tr>
+<tr><td>34835</td><td><code>Mod.Out_gwewc</code></td><td>工位2 完成输出</td></tr>
+<tr><td>34838</td><td><code>Mod.Mfw</code></td><td>复位（M 输出）</td></tr>
+<tr><td>34841</td><td><code>Mod.M01</code></td><td><b>工位1 标记点位置（贴标位置）</b></td></tr>
+<tr><td>34844</td><td><code>Mod.M02</code></td><td><b>工位2 标记点位置</b></td></tr>
+<tr><td>34847</td><td><code>Mod.M03</code></td><td>工位1 有料</td></tr>
+<tr><td>34850</td><td><code>Mod.M04</code></td><td>工位2 有料</td></tr>
+<tr><td>34853</td><td><code>Mod.M05</code></td><td>工位1 加工完成</td></tr>
+<tr><td>34856</td><td><code>Mod.M06</code></td><td>工位2 加工完成</td></tr>
+<tr><td>34859</td><td><code>Mod.Myl</code></td><td>工位有料</td></tr>
+<tr><td>34892</td><td><code>Param.Cs_dwsd</code></td><td>定位速度</td></tr>
+<tr><td>34895</td><td><code>Param.Cs_sgwsn</code></td><td>双工位使能</td></tr>
+<tr><td>34898</td><td><code>Param.Cs_sgwsn1</code></td><td>双工位使能说明（是/否）</td></tr>
+<tr><td>34967</td><td><code>UI.NotEnableDoubleArea</code></td><td>检测到双工位功能未开启，无法执行该操作</td></tr>
+</tbody></table></div>
+</details>
+
+<details>
+<summary>F. 双工位位置与延时参数（10 条）</summary>
+<div class="scroll"><table class="compact">
+<thead><tr><th style="width:70px">行号</th><th style="width:420px">键名</th><th>英文值 / 含义</th></tr></thead>
+<tbody>
+<tr><td>34862</td><td><code>Mod.Delay.Cs_gwygzwzX</code></td><td>工位1 工作位置 X</td></tr>
+<tr><td>34865</td><td><code>Mod.Delay.Cs_gwygzwzY</code></td><td>工位1 工作位置 Y</td></tr>
+<tr><td>34868</td><td><code>Mod.Delay.Cs_gwygzwzB</code></td><td>工位1 工作位置 B</td></tr>
+<tr><td>34871</td><td><code>Mod.Delay.Cs_gwegzwzX</code></td><td>工位2 工作位置 X</td></tr>
+<tr><td>34874</td><td><code>Mod.Delay.Cs_gwegzwzY</code></td><td>工位2 工作位置 Y</td></tr>
+<tr><td>34877</td><td><code>Mod.Delay.Cs_gwegzwzB</code></td><td>工位2 工作位置 B</td></tr>
+<tr><td>34880</td><td><code>Mod.Delay.Cs_gwyxhlb</code></td><td>工位1 开始信号滤波</td></tr>
+<tr><td>34883</td><td><code>Mod.Delay.Cs_gwexhlb</code></td><td>工位2 开始信号滤波</td></tr>
+<tr><td>34886</td><td><code>Mod.Delay.Cs_gwywcscsc</code></td><td>工位1 完成输出持续时间</td></tr>
+<tr><td>34889</td><td><code>Mod.Delay.Cs_gwewcscsc</code></td><td>工位2 完成输出持续时间</td></tr>
+</tbody></table></div>
+</details>
+
+<details>
+<summary>G. 双工位 PLC 报警 / 信号（9 条）</summary>
+<div class="scroll"><table class="compact">
+<thead><tr><th style="width:70px">行号</th><th style="width:420px">键名</th><th>英文值 / 含义</th></tr></thead>
+<tbody>
+<tr><td>34901</td><td><code>Plc.Zjylxhyccf</code></td><td>工位来料信号异常触发</td></tr>
+<tr><td>34904</td><td><code>Plc.Gwyll</code></td><td>工位1 进料</td></tr>
+<tr><td>34907</td><td><code>Plc.Gwylltc</code></td><td>工位1 退料</td></tr>
+<tr><td>34910</td><td><code>Plc.Gwell</code></td><td>工位2 进料</td></tr>
+<tr><td>34913</td><td><code>Plc.Gwelltc</code></td><td>工位2 退料</td></tr>
+<tr><td>34916</td><td><code>Plc.Gwywcsc</code></td><td>工位1 完成输出</td></tr>
+<tr><td>34919</td><td><code>Plc.Gwywcsctc</code></td><td>工位1 完成输出退出</td></tr>
+<tr><td>34922</td><td><code>Plc.Gwewcsc</code></td><td>工位2 完成输出</td></tr>
+<tr><td>34925</td><td><code>Plc.Gwewcsctc</code></td><td>工位2 完成输出退出</td></tr>
+</tbody></table></div>
+</details>
+
+<details>
+<summary>H. M 功能码说明（11 条，贴标/移板/吸附）</summary>
+<div class="scroll"><table class="compact">
+<thead><tr><th style="width:70px">行号</th><th style="width:420px">键名</th><th>英文值 / 含义</th></tr></thead>
+<tbody>
+<tr><td>30689</td><td><code>MFunctionDesc.PlateMovementCylOn</code></td><td>移板气缸开</td></tr>
+<tr><td>30692</td><td><code>MFunctionDesc.PlateMovementCylOff</code></td><td>移板气缸关</td></tr>
+<tr><td>30695</td><td><code>MFunctionDesc.PlateMovementAdsorbOn</code></td><td>移板吸附开</td></tr>
+<tr><td>30698</td><td><code>MFunctionDesc.PlateMovementAdsorbOff</code></td><td>移板吸附关</td></tr>
+<tr><td>30701</td><td><code>MFunctionDesc.PlateMovementMesaVacuumOn</code></td><td>移板台面真空开</td></tr>
+<tr><td>30704</td><td><code>MFunctionDesc.PlateMovementMesaVacuumOff</code></td><td>移板台面真空关</td></tr>
+<tr><td>30707</td><td><code>MFunctionDesc.CurrentPosPlateMovement</code></td><td>当前点移板</td></tr>
+<tr><td>30710</td><td><code>MFunctionDesc.CatchBoard</code></td><td>抓板指令</td></tr>
+<tr><td>30713</td><td><code>MFunctionDesc.BoardLayDown</code></td><td>放板指令</td></tr>
+<tr><td>30716</td><td><code>MFunctionDesc.GetAndPasteLabel</code></td><td><b>labeling — 贴标（本需求核心 M 功能码）</b></td></tr>
+<tr><td>30719</td><td><code>MFunctionDesc.FrontPosCylOff</code></td><td>关闭定位气缸</td></tr>
+</tbody></table></div>
+</details>
+
+<details>
+<summary>I. 条码（6 条）</summary>
+<div class="scroll"><table class="compact">
+<thead><tr><th style="width:70px">行号</th><th style="width:420px">键名</th><th>英文值 / 含义</th></tr></thead>
+<tbody>
+<tr><td>309</td><td><code>ProcessStatistic.BarCode</code></td><td>BarCode — 加工统计列</td></tr>
+<tr><td>2359</td><td><code>MatrixControl.UI.Barcode</code></td><td>Panel Code — 板件码</td></tr>
+<tr><td>3199</td><td><code>Param.IsNCUseBarcodeAsFileName_Desc</code></td><td>是否用条码作为 NC 文件名</td></tr>
+<tr><td>9946</td><td><code>SlabParam.BarCodeNotFound</code></td><td>板材参数里找不到该板型</td></tr>
+<tr><td>20049</td><td><code>UI.NotFindBarCode</code></td><td>清单文件里找不到条码 %s</td></tr>
+<tr><td>20052</td><td><code>UI.BarCodeContentWrong</code></td><td>条码 %s 对应内容不正确</td></tr>
+</tbody></table></div>
+</details>
+
+<details>
+<summary>J. 真空 / 吸附 / 吹气 延时参数（5 条）</summary>
+<div class="scroll"><table class="compact">
+<thead><tr><th style="width:70px">行号</th><th style="width:420px">键名</th><th>英文值 / 含义</th></tr></thead>
+<tbody>
+<tr><td>3061</td><td><code>Param.DelayPositionCylinderOpen_Desc</code></td><td>定位气缸开延时</td></tr>
+<tr><td>28679</td><td><code>Param.AdsorptionDelay</code></td><td>关闭真空吸附的延时</td></tr>
+<tr><td>28682</td><td><code>Param.BreakDelay</code></td><td>开启破真空的延时</td></tr>
+<tr><td>31577</td><td><code>UI.LoadBlowDelay</code></td><td>上料吹气延时</td></tr>
+<tr><td>32681</td><td><code>UI.CoolBlowDelay</code></td><td>冷却吹气延时</td></tr>
+</tbody></table></div>
+</details>
+<details>
+<summary>K. 标签文件格式校验（1 条）</summary>
+<div class="scroll"><table class="compact">
+<thead><tr><th style="width:70px">行号</th><th style="width:420px">键名</th><th>英文值 / 含义</th></tr></thead>
+<tbody>
+<tr><td>11153</td><td><code>MultiFilesTask.LineElementOfFile_Error</code></td><td>The Line element node in the labeling file is incorrect — 贴标文件 Line 节点错误</td></tr>
+</tbody></table></div>
+</details>
+
+<h2>四、差异对照表（主表）</h2>
+<p style="color:var(--sub);font-size:12.8px;margin:0 0 8px">
+「是否必须改」口径：<span class="tag t-no">否·沿用</span> 只调参数 / 点位即可；<span class="tag t-wait">待确认</span> 缺硬件资料，先按沿用走；<span class="tag t-must">大概率必须</span> 不补就不通；<span class="tag t-conf">冲突</span> 点位/资源冲突。<b>当前判定“必须改”的项为 0 条。</b>
+</p>
+<table>
+  <caption>共 23 行；「硬件要求」列凡标“待确认”均因打印机/贴标机资料缺失，逐条给出了应确认的具体问题。</caption>
+  <thead><tr>
+    <th style="width:56px">#</th>
+    <th style="width:150px">项目</th>
+    <th style="width:330px">软件现状（含证据）</th>
+    <th style="width:250px">硬件要求</th>
+    <th style="width:96px">差异类型</th>
+    <th style="width:150px">是否必须改（沿用优先）</th>
+    <th style="width:300px">现场验证方法</th>
+  </tr></thead>
+  <tbody>
+    <tr>
+      <td>1</td><td>贴标模块形态与加载入口</td>
+      <td>证据显示为“多文件任务+双工位”内置形态（资源键 <code>MultiFilesTask.Label*</code>、<code>Mod.In_gwyi</code>）；知识库激活清单中<b>无 Label 模块</b>；<code>Tocs.lua</code> 只覆盖 <code>Auto</code>/<code>BandSwitch</code></td>
+      <td>待确认：不涉及硬件，只需确认现场加载了哪些模块</td>
+      <td><span class="tag t-warn">实现未留档</span></td>
+      <td><span class="tag t-no">否 · 沿用</span><br>先只做记录，不动</td>
+      <td>现场读 <code>D:\Weihong\NcStudio\ActiveConfig\_DAC\ncprog_files.lua</code> 与 <code>OEMConfig\Tocs.lua</code>，把含 Tasks/Stub/User 的行抄下来比对</td>
+    </tr>
+    <tr>
+      <td>2</td><td>贴标 M 功能码绑定<br><code>MFunctionDesc.GetAndPasteLabel</code></td>
+      <td>资源里有 “labeling”；<code>StubCommands.zua</code> L36-69 <code>MCodeCommandsBinding.K1~K34</code> <b>全为 nil</b>；<code>Boot.lua</code> L173-189 会把 <code>MCodeBindings.ncprog</code> 并入加载清单 → 绑定入口可用但为空</td>
+      <td>待确认：贴标是由 M 码触发，还是由 IO 电平/任务自动触发？若为 M 码，码号是多少（如 M07/M08）</td>
+      <td><span class="tag t-must">配置缺失</span></td>
+      <td><span class="tag t-must">大概率必须</span><br>仅补 1 行 K 键绑定，不改逻辑</td>
+      <td>跑一段带贴标 M 码的程控空跑（Z 抬起），看 Log 是否提示 M 功能未绑定；绑定后看是否出现 <code>LabelProcess</code> 状态</td>
+    </tr>
+    <tr>
+      <td>3</td><td>贴标文件识别<br><code>ProcessingType</code>/<code>LableSign</code></td>
+      <td>参数存在：0 nc 不贴标 / 1 cyc 只贴标 / 2 cyc 贴标+切割；多标识用 <code>;</code> 分隔；识别失败有 <code>NotDistinguishLabel</code> 提示（L4639/L4570/L4321）</td>
+      <td>待确认：贴标文件的扩展名与命名规则（.cyc？前缀/后缀标识是什么）是否与现场一致</td>
+      <td><span class="tag t-warn">参数取值待定</span></td>
+      <td><span class="tag t-no">否 · 沿用</span><br>只调参数</td>
+      <td>任务列表加一个 .cyc → 应显示 “Labeling file: xxx”；故意改成 .txt → 应报“不识别为标签文件”</td>
+    </tr>
+    <tr>
+      <td>4</td><td>标签与切割文件配对路径</td>
+      <td><code>CutName</code>/<code>RelativePosition</code>/<code>UseCustomPath</code>/<code>CustomLabelFilePath</code>/<code>CustomImagePath</code>/<code>LoadFilesInDirOfModel</code> 六个参数（L4429-4609）</td>
+      <td>待确认：标签文件与切割文件在现场是否同目录；是否走 U 盘/网络路径</td>
+      <td><span class="tag t-warn">参数取值待定</span></td>
+      <td><span class="tag t-no">否 · 沿用</span></td>
+      <td>把 .cyc 挪到上级目录并设 <code>RelativePosition=..\</code>，应仍能配到；删掉应报 <code>FoldNoExistsLable</code></td>
+    </tr>
+    <tr>
+      <td>5</td><td>打印引擎使能</td>
+      <td><code>Printer enable</code>（L8071）、<code>Prog.PrintEngineIsNoEnable</code>（L18021）、<code>Prog.CheckSettingPrinter</code>（L18018）；参数默认值未留档</td>
+      <td>待确认：打印机通讯方式（网口/USB/串口）、是否要“就绪”回读</td>
+      <td><span class="tag t-warn">参数取值待定</span></td>
+      <td><span class="tag t-no">否 · 沿用</span><br>只改开关与打印设置</td>
+      <td>关闭使能跑贴标 → 应报 “PrintEngine is no Enable”；打开后同一程序应正常出标</td>
+    </tr>
+    <tr>
+      <td>6</td><td>标签模板与尺寸</td>
+      <td><code>LabelHelper.*</code> 11 条 + 模板文件 <code>*.frx</code> + <code>LabelWidth/Height</code>、<code>LabelLengthX/Y</code>（L642/645/9991-10023）</td>
+      <td>待确认：标签纸实际宽×高、间距、每张标签内容字段（板件名/条码/尺寸）</td>
+      <td><span class="tag t-warn">参数取值待定</span></td>
+      <td><span class="tag t-no">否 · 沿用</span></td>
+      <td>模板宽高各改 1mm 打印，用卡尺量实物是否跟着变；预览与实物比对</td>
+    </tr>
+    <tr>
+      <td>7</td><td>贴标机整料方式<br><code>Mod.ArrangeType</code></td>
+      <td>参数存在：<b>0=气缸整料 / 1=吸盘整料</b>（L30809）；当前取值未留档</td>
+      <td>待确认：打印机/贴标机是气缸整料还是吸盘整料 —— <b>这是最容易“硬件与软件逻辑不一致”的点</b></td>
+      <td><span class="tag t-conf">取值必须对齐</span></td>
+      <td><span class="tag t-no">否 · 沿用</span><br>先改这个参数，不改逻辑</td>
+      <td>手动执行一次整料，看气缸/吸盘动作方向与硬件说明是否一致；不一致先翻该参数再评估</td>
+    </tr>
+    <tr>
+      <td>8</td><td>贴标位置（工位工作位置）</td>
+      <td><code>Mod.M01/M02</code> 工位1/2 标记点位置（L34841/34844）；<code>Mod.Delay.Cs_gwygzwzX/Y/B</code>、<code>Cs_gwegzwzX/Y/B</code> 工位1/2 工作位置（L34862-34877）；<code>Param.Cs_dwsd</code> 定位速度</td>
+      <td>待确认：标签应贴的坐标（相对板边/原点）、允许偏差</td>
+      <td><span class="tag t-warn">参数取值待定</span></td>
+      <td><span class="tag t-no">否 · 沿用</span></td>
+      <td>连贴 3 张，量标签中心与板边偏差并记录；调 X/Y 后再贴 3 张比对（同板同角）</td>
+    </tr>
+    <tr>
+      <td>9</td><td>双工位使能</td>
+      <td><code>Param.Cs_sgwsn</code>（L34895）+ 报错键 <code>UI.NotEnableDoubleArea</code>（L34967）；现场实际工位数未知</td>
+      <td>待确认：现场是 1 工位还是 2 工位（决定是否用得上工位2 整套参数）</td>
+      <td><span class="tag t-warn">参数取值待定</span></td>
+      <td><span class="tag t-no">否 · 沿用</span></td>
+      <td>未使能时点工位切换 → 应弹“双工位功能未开启”；使能后同一操作应能切到工位2</td>
+    </tr>
+    <tr>
+      <td>10</td><td><b>工位握手 / 完成信号</b></td>
+      <td>语义齐全但<b>点位未留档</b>：<code>Mod.In_gwyi/In_gwer</code> 开始输入、<code>Mod.Out_gwywc/Out_gwewc</code> 完成输出、<code>Plc.Gwyll/Gwylltc</code> 进/退料、<code>Plc.Gwywcsc/Gwywcsctc</code> 完成输出/退出、<code>Plc.Zjylxhyccf</code> 来料异常（L34823-34925）</td>
+      <td>待确认：打印机→软件 与 软件→打印机 各几个点、常开/常闭、脉宽多少、是否要回读</td>
+      <td><span class="tag t-warn">信号定义待确认</span></td>
+      <td><span class="tag t-no">否 · 沿用</span><br>只改 IOMap 点位映射</td>
+      <td>IO 诊断页面逐点手动置位，记录“谁置位 → 任务列表哪个状态变”；同时用万用表/示波器量脉宽</td>
+    </tr>
+    <tr>
+      <td>11</td><td>信号滤波与完成脉宽</td>
+      <td><code>Mod.Delay.Cs_gwyxhlb/Cs_gwexhlb</code> 开始信号滤波；<code>Cs_gwywcscsc/Cs_gwewcscsc</code> 完成输出持续时间（L34880-34889）</td>
+      <td>待确认：打印机完成信号最小脉宽、抖动情况</td>
+      <td><span class="tag t-warn">时序待定</span></td>
+      <td><span class="tag t-no">否 · 沿用</span><br>先调滤波/脉宽，不改逻辑</td>
+      <td>连续贴 10 张，统计是否出现重复贴/漏贴；出现时先加大滤波与完成脉宽再复测</td>
+    </tr>
+    <tr>
+      <td>12</td><td>真空吸附 / 破真空时序</td>
+      <td>命令 <code>Vacuo</code>→<code>AutoOption.Vacuo</code>（<code>ScriptCommands.lua</code> L304-317）、<code>Vacuo2</code>→<code>#LD21E.Y09</code>；参数 <code>Param.AdsorptionDelay</code>(L28679)、<code>Param.BreakDelay</code>(L28682)</td>
+      <td>待确认：吸附到位需多少 ms、破真空需多少 ms、真空压力开关是否回读</td>
+      <td><span class="tag t-warn">参数取值待定</span></td>
+      <td><span class="tag t-no">否 · 沿用</span></td>
+      <td>手动点 K12 Vacuo，用 Log 时间戳量“吸附到位→吹气开始”的间隔，与两个参数逐一对照</td>
+    </tr>
+    <tr>
+      <td>13</td><td>吹气脱标 / 吹气点</td>
+      <td><code>Blow1</code>→<code>#LD21E.Y11</code>、<code>Blow2</code>→<code>#EX31A.Y03</code>、另有对刀吹气 <code>#Ch0.MicroSets[0].BlowOn</code>（<code>ScriptCommands.lua</code> L1862-1878）</td>
+      <td>待确认：贴标时吹（帮助脱标）还是贴完吹（压紧）；气压值；哪个喷嘴对标签</td>
+      <td><span class="tag t-warn">时序待定</span></td>
+      <td><span class="tag t-no">否 · 沿用</span></td>
+      <td>分别点 K14 Blow1、K15 Blow2，确认气流方向与标签位置；再确认 <code>BlowOn</code> 不参与贴标</td>
+    </tr>
+    <tr>
+      <td>14</td><td>定位气缸</td>
+      <td><code>PosCyl</code>→<code>#LD21E.Y02</code>；<code>Param.DelayPositionCylinderOpen</code>（L3061）；<code>MFunctionDesc.FrontPosCylOff</code> 关闭定位气缸（L30719）</td>
+      <td>待确认：气缸开/关动作时间、是否有到位开关回读</td>
+      <td><span class="tag t-warn">参数取值待定</span></td>
+      <td><span class="tag t-no">否 · 沿用</span></td>
+      <td>点 K17 PosCyl，秒表量动作时间与参数差；若有到位开关，看 IO 诊断是否变位</td>
+    </tr>
+    <tr>
+      <td>15</td><td><b>IO 点位冲突</b>（若贴标需新增输出）</td>
+      <td>已占用输出：<code>#LD21E.Y02</code> PosCyl、<code>Y09</code> Vacuo2、<code>Y10</code> VacuumCleaner、<code>Y11</code> Blow1、<code>Y17</code> FDoor、<code>#EX31A.Y03</code> Blow2；输入点全未留档</td>
+      <td>待确认：贴标机占用了哪些输入/输出（含 EX31A 扩展点余量）</td>
+      <td><span class="tag t-conf">资源冲突</span></td>
+      <td><span class="tag t-wait">待确认</span><br>若冲突只改 IOMap.cfg 映射，不改脚本</td>
+      <td>现场读 <code>OEMConfig\IOMap.cfg</code> 全表，逐点与硬件接线表对照；再用 IO 诊断逐点强制输出确认对应执行器</td>
+    </tr>
+    <tr>
+      <td>16</td><td>面板按键占用</td>
+      <td>K1~K34 全绑定，<b>仅 K4、K5 空闲</b>；贴标可用现成 K12/K13/K14/K15/K17（L1-34）</td>
+      <td>待确认：是否需要“贴标”专用按钮（有的打印机需人工送一张）</td>
+      <td><span class="tag t-info">资源分配</span></td>
+      <td><span class="tag t-no">否 · 沿用</span><br>非必需不新增</td>
+      <td>点 K4/K5 应无任何动作（确认空闲）；新增后点按钮应在 IO 诊断看到对应点翻转</td>
+    </tr>
+    <tr>
+      <td>17</td><td>急停与互锁</td>
+      <td><code>Auto.plc</code> 仅 3 源：<code>EStopOn1</code>←GantryEStopOn、<code>EStopOn2</code>←HandwheelEStopOn、<code>EStopOn3</code>←GrateingOn（光幕）；<b>无贴标互锁</b></td>
+      <td>待确认：打印机/贴标机报警（缺纸、卡标、门开）是否要禁止启动</td>
+      <td><span class="tag t-warn">互锁缺失</span></td>
+      <td><span class="tag t-wait">待确认</span><br>优先挂现成入口：<code>Prog.PressionAlarmCantStart</code>、<code>Prog.VacuumPumpAlarm1</code>、<code>Prog.SafeDoorAlarmCantStart</code></td>
+      <td>先分别触发气压不足/真空泵过载/安全门，确认各自能禁止启动；再拔打印机报警线，看是否也禁止（预期不会）</td>
+    </tr>
+    <tr>
+      <td>18</td><td>报警与超时处理</td>
+      <td>贴标专属超时键<b>未找到</b>（<code>LiftsUpOutTime</code> 等是升降台的）；双工位只有 <code>Plc.Zjylxhyccf</code> 来料异常；超时很可能在 PLC 内部定时器</td>
+      <td>待确认：打印机卡纸/缺纸/无响应时是否输出报警点；允许等待多久</td>
+      <td><span class="tag t-warn">超时处理缺失</span></td>
+      <td><span class="tag t-wait">待确认</span><br>优先用 PLC 定时器，不改脚本</td>
+      <td>运行中拔掉打印机网线/断纸，观察是否停车报警，还是无限等待（记录等待时长与界面提示）</td>
+    </tr>
+    <tr>
+      <td>19</td><td>贴标状态流转</td>
+      <td><code>LabelProcess</code>→<code>LabelCompleted</code>/<code>LabelAbnormal</code>，与 <code>Front/Back/Load/Unload</code> 状态并列（L4294-4300）</td>
+      <td>待确认：硬件“贴标完成”以什么信号反馈（电平保持 or 脉冲）</td>
+      <td><span class="tag t-warn">时序待确认</span></td>
+      <td><span class="tag t-no">否 · 沿用</span></td>
+      <td>连跑 3 张，截图任务列表“状态”列的变化顺序，与硬件动作时序逐拍对齐</td>
+    </tr>
+    <tr>
+      <td>20</td><td>条码校验</td>
+      <td><code>UI.NotFindBarCode</code>、<code>UI.BarCodeContentWrong</code>、<code>SlabParam.BarCodeNotFound</code>、<code>Param.IsNCUseBarcodeAsFileName</code>（L3199/9946/20049/20052）</td>
+      <td>待确认：标签是否印条码、扫码枪是否参与、条码内容规则</td>
+      <td><span class="tag t-warn">待确认</span></td>
+      <td><span class="tag t-no">否 · 沿用</span></td>
+      <td>用一个不在清单里的条码 → 应报“找不到条码”；条码与板件不匹配 → 应报“内容不正确”</td>
+    </tr>
+    <tr>
+      <td>21</td><td>标签文件格式校验</td>
+      <td><code>MultiFilesTask.LineElementOfFile_Error</code>（L11153）：贴标文件 Line 节点错误</td>
+      <td>待确认：标签文件由谁生成（拆单软件版本），格式是否与当前版本匹配</td>
+      <td><span class="tag t-warn">待确认</span></td>
+      <td><span class="tag t-no">否 · 沿用</span></td>
+      <td>手工改坏一个 .cyc 的 Line 节点 → 应报该提示；正常文件不应报</td>
+    </tr>
+    <tr>
+      <td>22</td><td>多语言完整性</td>
+      <td>英文 103 个键齐全；<b>中文主资源与贴标中文文案未留档</b>；<code>PanelConfig.*.resx</code>/<code>GeneralCommands.xml</code> 无贴标项</td>
+      <td>待确认：现场是否只用中文（<code>Lang.cfg</code>=zh-CN）</td>
+      <td><span class="tag t-warn">文案待核</span></td>
+      <td><span class="tag t-no">否 · 沿用</span></td>
+      <td>切英文后逐页看贴标界面：若出现键名（如 <code>MultiFilesTask.LabelProcessing</code>）说明缺翻译</td>
+    </tr>
+    <tr>
+      <td>23</td><td>真空/吹气命令读写一致性（沿用范例）</td>
+      <td><code>Vacuo</code> 读 <code>AutoOption.Vacuo</code>、写同一成员，属正常绝对开关（对比知识库 Lube 的“读写不同成员”设计）</td>
+      <td>无（电气侧只需确认某一路对应某个真空泵）</td>
+      <td><span class="tag t-info">无差异</span></td>
+      <td><span class="tag t-no">否 · 沿用</span></td>
+      <td>点 K12 两次，观察按钮勾选与 <code>AutoOption.Vacuo</code>、Y 点是否同步翻转</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>五、与本需求相关的「不要改」项</h2>
+<table>
+  <caption>前 4 条来自知识库《已知Bug与修复记录.md》「确认不是缺陷」清单；后 5 条是本次贴标检查中新识别、性质相同（看着像 bug 实为原厂设计/键名主键）的项。</caption>
+  <thead><tr><th style="width:56px">#</th><th style="width:250px">项目</th><th style="width:330px">看着像问题的地方</th><th>为什么不能改</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td><code>ScriptCommands.lua</code> Lube 按钮</td><td><code>IsChecked</code> 读 <code>Lube.On</code>，<code>Execute</code> 翻 <code>Lube.ManualOn</code>，读写不一致</td><td>知识库明确：<code>Lube.plc</code> 用 <code>ManualOn</code> 作手动请求驱动 <code>On</code> 输出，属设计</td></tr>
+    <tr><td>2</td><td><code>ScriptCommands.lua</code> MirrorSwitch</td><td>读 <code>MirrorSwitch</code>，翻 <code>MirrorSwitchOn</code></td><td>知识库：<code>Auto.plc</code> 用沿触发置位/复位，属设计</td></tr>
+    <tr><td>3</td><td><code>Spindle.ncprog</code> <code>LastSpinlde</code></td><td>拼写不规范（Spinlde）</td><td>知识库：同文件定义与读取一致，仅命名不规范</td></tr>
+    <tr><td>4</td><td><code>#Setting.XXX</code> / <code>#[chname]</code> / <code>#Ch0.XXX</code></td><td>像 Lua 取长度运算符</td><td>知识库：该系统 Lua 方言的取值语法，<b>不是</b>长度运算</td></tr>
+    <tr><td>5</td><td>资源键 <code>Param.LableSign</code>（L4564）</td><td><b>Lable</b> 拼写少了 e</td><td>资源键名是查找主键，改名即功能失效；只能改“值”，不能改“键”</td></tr>
+    <tr><td>6</td><td>资源键 <code>LabelHelperViewmode。FileMode</code>（L10023）</td><td>键名里有<b>全角句号</b></td><td>同上：键名不可动；改了会导致模板文件对话框取不到文案</td></tr>
+    <tr><td>7</td><td><code>Param.DescEnable</code> 的值（L8071）</td><td>“Printer enable<b>。</b>” 句尾是全角句号</td><td>纯文案瑕疵；改资源要同时动 en/zh/PanelConfig 三处且需重打包，风险大于收益</td></tr>
+    <tr><td>8</td><td>K1↔K18、K2↔K19 … K17↔K34 重复绑定</td><td>上下两排按键功能重复，像配错</td><td>无证据表明是缺陷；改动会破坏现场已培训的按键习惯，且贴标无需占用这些键（K4/K5 空闲）</td></tr>
+    <tr><td>9</td><td>K2 = VacuumCleaner（20261217 现场补丁已改）</td><td>历史上 K2 曾是 Reset</td><td>已在历史补丁中定案，不要回退；贴标新增按键请用 K4/K5</td></tr>
+  </tbody>
+</table>
+<p style="color:var(--sub);font-size:12.8px;margin-top:8px">另：<code>UserScriptCommands.lua</code> L5 把 <code>Vacuo</code> 的显示名改为“真空泵1”，但读写仍是 <code>AutoOption.Vacuo</code> —— 属既有定制，<b>贴标要复用真空泵时直接复用该命令，不要再新建同名命令</b>。</p>
+
+<h2>六、硬件资料缺口（需向硬件方/打印机厂商索取）</h2>
+<div class="note">
+  <b>结论：</b><code>/data/user/resources</code> 仅 2 份团队知识库文档，<b>无</b>打印机/贴标机接口定义、参数表、通讯协议、接线图。下表 14 项是「硬件要求」列目前无法填写的原因，也是今天下午调试现场最该先问清的内容。
+</div>
+<table>
+  <thead><tr><th style="width:56px">#</th><th style="width:260px">需要的资料 / 字段</th><th style="width:330px">为什么必须先有它</th><th>对应本清单行</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>贴标触发方式：M 码 <b>或</b> IO 电平 <b>或</b> 任务自动</td><td>决定第 2 行是否“必须补绑定”，也决定调试入口</td><td>2</td></tr>
+    <tr><td>2</td><td>打印机接口类型与协议（网口 IP/端口、串口波特率、USB、厂商指令集）</td><td>软件侧 <code>Printer enable</code> 只是开关，实际通讯参数不在仓库</td><td>5</td></tr>
+    <tr><td>3</td><td>“打印机就绪 / 打印中 / 打印完成”各信号的<b>点数、电平、脉宽、常开常闭</b></td><td>对应 <code>Mod.In_gwyi</code>、<code>Mod.Out_gwywc</code> 的定义与滤波/脉宽参数</td><td>10、11、19</td></tr>
+    <tr><td>4</td><td>“软件启动贴标”输出信号要求（保持型 or 脉冲型）</td><td>决定 <code>Cs_gwywcscsc</code> 完成输出持续时间怎么设</td><td>11</td></tr>
+    <tr><td>5</td><td>缺纸 / 卡标 / 碳带用尽 / 门开 的报警输出点与是否需禁止启动</td><td>对应第 17、18 行；决定是否要挂互锁</td><td>17、18</td></tr>
+    <tr><td>6</td><td>允许的“等完成信号”最长等待时间（超时阈值）</td><td>当前软件侧无贴标专属超时键，只能放 PLC 定时器</td><td>18</td></tr>
+    <tr><td>7</td><td>整料方式：气缸 or 吸盘</td><td><code>Mod.ArrangeType</code> 取值必须与硬件一致</td><td>7</td></tr>
+    <tr><td>8</td><td>贴标目标坐标与允许偏差（相对板边或原点）</td><td>决定 <code>Mod.M01/M02</code> 与 <code>Cs_*gzwz*</code> 的设定值</td><td>8</td></tr>
+    <tr><td>9</td><td>真空吸附/破真空所需时间、真空压力值、是否回读压力开关</td><td>决定 <code>AdsorptionDelay</code>/<code>BreakDelay</code> 与互锁</td><td>12</td></tr>
+    <tr><td>10</td><td>吹气点位与气压、吹气时机（贴时/贴后）</td><td>决定用 Blow1 还是 Blow2，以及时序</td><td>13</td></tr>
+    <tr><td>11</td><td>标签纸规格：宽×高、间距、每卷张数、标签内容字段</td><td>对应 <code>LabelWidth/Height</code>、模板 .frx</td><td>6</td></tr>
+    <tr><td>12</td><td>标签文件命名与生成方（拆单软件名称/版本、扩展名）</td><td>对应 <code>ProcessingType</code>/<code>LableSign</code>/<code>CutName</code></td><td>3、4、21</td></tr>
+    <tr><td>13</td><td>条码规则（是否印码、扫码枪是否接入、码与板件对应关系）</td><td>对应 <code>UI.NotFindBarCode</code> 等校验</td><td>20</td></tr>
+    <tr><td>14</td><td>贴标机占用 IO 清单（输入 X / 输出 Y / EX31A 扩展点）</td><td>对应第 15 行冲突检查</td><td>15</td></tr>
+  </tbody>
+</table>
+
+<h2>七、现场只读采集清单（今天下午可直接执行）</h2>
+<p style="color:var(--sub);font-size:12.8px;margin:0 0 8px">以下均为<b>只读</b>命令，仅读取与打印，不改任何文件。建议把输出连同下一节的复验记录一起留档。</p>
+<table>
+  <thead><tr><th style="width:56px">#</th><th style="width:150px">要确认的事</th><th>只读命令（PowerShell，管理员）</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>实际加载了哪些模块</td><td><code>Get-Content D:\Weihong\NcStudio\ActiveConfig\_DAC\ncprog_files.lua</code></td></tr>
+    <tr><td>2</td><td>模块覆盖关系</td><td><code>Get-Content D:\Weihong\NcStudio\OEMConfig\Tocs.lua</code></td></tr>
+    <tr><td>3</td><td>IO 全表（输入/输出、贴标点位）</td><td><code>Get-Content D:\Weihong\NcStudio\OEMConfig\IOMap.cfg</code><br>重点看：<code>Select-String -Path D:\Weihong\NcStudio\OEMConfig\IOMap.cfg -Pattern 'Label|Print|Gw|Cs_'</code></td></tr>
+    <tr><td>4</td><td>急停/互锁源</td><td><code>Select-String -Path D:\Weihong\NcStudio\OEMConfig\Tocs\Auto\Auto.plc -Pattern 'EStop|Label|Gw' -Encoding Default</code></td></tr>
+    <tr><td>5</td><td>多任务/贴标配置</td><td><code>Get-ChildItem D:\Weihong\NcStudio -Recurse -Filter MultiTaskManageConfig.lua | Select-Object FullName</code> 然后 <code>Get-Content</code> 该路径</td></tr>
+    <tr><td>6</td><td>M 码绑定实况</td><td><code>Get-Content D:\Weihong\NcStudio\OEMConfig\StubCommands.zua</code> 与 <code>Get-ChildItem D:\Weihong\NcStudio -Recurse -Filter MCodeBindings.ncprog</code></td></tr>
+    <tr><td>7</td><td>贴标参数当前取值</td><td><code>Get-ChildItem D:\Weihong\NcStudio\ActiveConfig -Recurse -Include *.param,*.lua | Select-String -Pattern 'ArrangeType|Cs_sgwsn|Cs_gw|AdsorptionDelay|BreakDelay|ProcessingType|LableSign|CustomLabel'</code></td></tr>
+    <tr><td>8</td><td>程序版本/工艺</td><td><code>Get-Content "C:\Program Files\Weihong\NcStudio\Bin\App.cfg" | Select-String 'Version|Setup'</code></td></tr>
+    <tr><td>9</td><td>界面语言</td><td><code>Get-Content D:\Weihong\NcStudio\OEMConfig\Lang.cfg</code></td></tr>
+    <tr><td>10</td><td>标签模板文件</td><td><code>Get-ChildItem D:\ -Recurse -Include *.frx,*.cyc -ErrorAction SilentlyContinue | Select-Object FullName,Length,LastWriteTime | Format-Table -Auto</code></td></tr>
+  </tbody>
+</table>
+
+<h2>八、验收现象与复验步骤（草案）</h2>
+<table>
+  <thead><tr><th style="width:56px">#</th><th style="width:230px">场景</th><th style="width:400px">应看到的现象（验收标准）</th><th>复验步骤</th></tr></thead>
+  <tbody>
+    <tr><td>A</td><td>单张手动贴标</td><td>按“贴标”动作后：标签在设定位置贴出，偏差 ≤ 现场确认值；任务状态由 <code>LabelProcess</code> 变 <code>LabelCompleted</code>；无报警</td><td>① 放 1 张板 ② 触发贴标 ③ 量位置偏差 ④ 截图状态列 ⑤ 重复 3 次</td></tr>
+    <tr><td>B</td><td>连续贴标（10 张）</td><td>10 张全贴、无重复贴/漏贴；第 10 张与第 1 张位置偏差无累积漂移</td><td>① 放 10 张 ② 连续跑 ③ 逐张记录位置与状态 ④ 统计异常张数</td></tr>
+    <tr><td>C</td><td>缺纸 / 卡标</td><td>停机并给出可识别报警（不是界面无反应、也不是继续空贴）</td><td>① 运行中取走标签纸 ② 观察是否停机报警 ③ 恢复后按复位继续</td></tr>
+    <tr><td>D</td><td>完成信号丢失（模拟超时）</td><td>在约定时间内报警停机，不无限等待</td><td>① 拔掉“完成”信号线 ② 计时观察何时报警 ③ 记录实际等待秒数</td></tr>
+    <tr><td>E</td><td>急停 / 安全门</td><td>触发后立即停机，恢复后不自动续贴（需人工确认）</td><td>① 贴标中按急停 ② 复位 ③ 确认不会自行继续贴下一张</td></tr>
+    <tr><td>F</td><td>断电/重启后的任务状态</td><td>重启后任务列表状态与实际板件一致，不出现“已完成又重贴”</td><td>① 贴到一半断电 ② 重启 ③ 核对状态列与板上标签</td></tr>
+    <tr><td>G</td><td>切英文界面</td><td>贴标相关界面无裸键名（如 <code>MultiFilesTask.LabelProcessing</code>）</td><td>① 切 en-US 重启 ② 逐页截图贴标相关界面</td></tr>
+  </tbody>
+</table>
+
+<h2>九、证据索引（可复核）</h2>
+<div class="kv">
+  <b>脚本层</b><span><code>02_交付件\20261218_客户机补丁包\files\C\UI\ScriptCommands.lua</code>（2419 行，GBK 无 BOM）· <code>...\UI\UserScriptCommands.lua</code>（100 行）· <code>...\UI\Scripts\Scripts.lua</code>（2367 行）· <code>...\Bin\Boot.lua</code>（210 行）· <code>...\Tocs\Project\Project.toc</code>（521 行）· <code>...\Tocs\{CylinderMagazine,User}\CylinderMagazine.ncprog</code></span>
+  <b>配置层</b><span><code>...\files\D\OEMConfig\StubCommands.zua</code>（72 行）· <code>03_定制与补丁\历史补丁\20261217_现场补丁\StubCommands.zua</code>（同内容）· <b>IOMap.cfg / Auto.plc / App.cfg / Connection.cfg / Tocs.lua / MultiTaskManageConfig.lua 仓库内不存在</b>（<code>git log --all --name-only</code> 亦无）</span>
+  <b>多语言层</b><span><code>...\files\C\Bin\Resources\StringResources.en-US.resx</code>（35908 行 / 11918 条 / 贴标相关 103 个键）· <code>...\NcConfig\AddIns\NcConfig\PanelConfig\PanelConfig.{zh,en}.resx</code>（610 / 592 行，无贴标项）· <code>GeneralCommands.xml</code>（20 行，无贴标项）</span>
+  <b>知识库</b><span><code>05_知识库\当前机型定制说明.md</code>（端口命令表 L16-30、K 键位表 L32-42、Auto.plc 急停源 L51-59）· <code>05_知识库\已知Bug与修复记录.md</code>（已修复 10 条 L9-20、<b>确认不是缺陷 4 条 L22-27</b>）· <code>05_知识库\README.md</code></span>
+  <b>硬件资料</b><span><code>/data/user/resources</code> 仅含上述 2 份 md，<b>无</b>打印机/贴标机接口定义与参数表</span>
+  <b>WH 仓库</b><span>分支 <code>trae/agent-c2d71dc24f63487d</code>，仅 5 个 <code>.gitkeep</code>，无任何贴标实现</span>
+  <b>编码约束</b><span><code>.lua</code> GBK 无 BOM；<code>.resx</code>/<code>catalog.csv</code>/<code>.ps1</code> UTF-8 BOM —— 后续若落地改动必须原样保持</span>
+</div>
+
+<div class="foot">
+  本清单为只读检查结果，未修改 NcStudioRepo 与 WH 中任何既有文件；本文件为新增文档，位于 <code>/workspace/WH-xdj3juae/docs/20261223_贴标功能差异对照清单.html</code>。<br>
+  硬件侧资料到位后，只需回填主表第 4 列与第 6 列，即可直接作为开发执行单；当前建议顺序：<b>先用第七节采集现场真实点位与参数 → 再用第三节第 7/8/10/11 行调参复验 → 最后判断第 2 行是否补 1 行 M 码绑定</b>。
+</div>
+
+</div>
+</body>
+</html>
