@@ -76,7 +76,7 @@
 <div class="lead">
   <div class="bad">
     <b>1. 两个仓库里没有贴标模块的“实现代码”</b>
-    <span>NcStudioRepo 入库的 12 个脚本/配置文件中，贴标逻辑 <b>0 处</b>（<code>ScriptCommands.lua</code>、<code>UserScriptCommands.lua</code>、<code>Scripts.lua</code>、<code>Boot.lua</code>、<code>Project.toc</code>、2 个 <code>CylinderMagazine.ncprog</code> 均已逐行检索）。WH 仓库只有 <code>.gitkeep</code> 空骨架。贴标相关线索 <b>全部来自一份英文资源文件</b>（<code>StringResources.en-US.resx</code>，103 个键）。</span>
+    <span><b>仓库内</b>贴标逻辑 0 处（12 个入库脚本/配置逐行检索；WH 为空骨架）。<b>但现场机 C 盘安装目录存在独立 <code>Label</code> 模块</b>（<code>Label.mod / Label.ncprog / Label.plc / Label.target / Label.toc</code>，用户 2026-12-23 截图确认）。它<b>没有进仓库是因为 <code>.gitignore</code> 排除了 <code>01_安装源/*</code></b>，不是漏查。仓库内能看到的贴标线索只有那份英文资源文件（103 个键）。<span style="color:#b8801a;font-weight:600">→ 上轮“贴标不是独立模块”的判断已被截图推翻，更正见第三节。</span></span>
   </div>
   <div class="bad">
     <b>2. “软件自带的端口参数”本体文件一个都没留档</b>
@@ -88,12 +88,12 @@
   </div>
   <div class="ok">
     <b>4. 判定：必改 0 或 1 项，取决于“这 10 步时序在不在 Auto.plc 里”</b>
-    <span><b>门一：</b>若 <code>Auto.plc</code> 已含该时序 → <b>必改 0 项</b>，只做 IOMap 点位映射 + 校顺序。<b>门二：</b>若不含 → <b>必改 1 项</b>（在 <code>Auto.plc</code> 新增 10 步，内含 X2 顺序互锁、YC/YB 双电控互斥、X7 双向超时报警、保压延时参数），<b>不动 Lua、不动资源</b>。<br>另有 1 项与硬件无关的配置补丁（贴标 M 功能码未绑 K 键，<code>MCodeCommandsBinding.K1~K34</code> 全 <code>nil</code>），仅在需要手动补贴时才必要。</span>
+    <span><b>门一：</b>若现场 <code>Label</code> 模块（<code>Label.ncprog</code>/<code>Label.plc</code>）已含这 10 步 → <b>必改 0 项</b>，只做 IOMap 点位映射 + 参数整定。<b>门二：</b>若只实现了一部分 → <b>必改 1~2 处</b>，且改在 Label 模块内（<b>不动</b> <code>ScriptCommands.lua</code> 通用层）。<br>上轮把主表 24~28 行判为“软件侧确无实现”，已在<b>第三节 3.6 更正</b>为“待读 Label 模块确认”——<b>避免重复造轮子</b>。</span>
   </div>
 </div>
 
 <div class="note">
-  <b>形态判断（重要）：</b>贴标在本机型不是独立 Tocs 模块，而是内置在 <b>“多文件任务（MultiFilesTask）+ 双工位（Cs_*）”</b> 这条产线里——依据：资源键出现 <code>MultiFilesTask.LabelProcessing/LabelCompleted/LabelAbnormal</code>、工位握手 <code>Mod.In_gwyi/Out_gwywc</code>、工位位置 <code>Mod.Delay.Cs_gwygzwzX/Y/B</code>；而知识库记录的激活模块清单里<b>没有</b> Label/Labeling 模块，<code>Tocs.lua</code> 也只覆盖 <code>Auto</code>、<code>BandSwitch</code>。<span class="mono">→ 需现场用 <code>_DAC\ncprog_files.lua</code> 核对实际加载项（采集命令见第八节）；本节判断与“10 步时序是否由 PLC 执行”互不冲突：贴标的<b>产品级</b>状态在软件侧，<b>机构级</b>动作在贴标机/PLC 侧。</span>
+  <b>形态判断（已更正，见第三节）：</b>现场<b>存在独立 <code>Label</code> Tocs 模块</b>（机构层：.ncprog/.plc 跑 10 步动作）；同时软件还有 <b>“多文件任务（MultiFilesTask）+ 双工位（Cs_*）”</b> 这条产线层（<code>MultiFilesTask.LabelProcessing/LabelCompleted/LabelAbnormal</code>、<code>Mod.In_gwyi/Out_gwywc</code>、<code>Mod.Delay.Cs_gwygzwzX/Y/B</code>）。<b>两层并存、分工不同</b>：Label 管“怎么贴”，MultiFilesTask 管“贴哪张、贴完算不算完”。知识库的激活模块清单为何没有 Label 待现场核对（可能记录时间早于本次重装，或清单未含 OEM/Tocs 下模块）。<span class="mono">→ 需现场用 <code>_DAC\ncprog_files.lua</code> 核对实际加载项（采集命令见第九节）；本节判断与“10 步时序是否由 PLC 执行”互不冲突：贴标的<b>产品级</b>状态在软件侧，<b>机构级</b>动作在贴标机/PLC 侧。</span>
 </div>
 
 
@@ -290,7 +290,132 @@ B.退回到位（X5）
   <b>不随前置门变化的结论：</b>YE→真空、YD→吹气 <b>语义一致，直接复用</b>，不改；<code>Mod.ArrangeType</code>（气缸/吸盘整料）仍待硬件确认，先不动；面板新增 3 个手动点动按钮属“调试便利”，非交付必需（K4/K5 仅剩 2 个空位，第三个需另找位置）。
 </div>
 
-<h2>三、三层覆盖度矩阵（留档情况）</h2>
+
+<h2>三、Label 模块专项（现场机存在，仓库未留档）</h2>
+
+<h3>3.1 查证结论：文件为什么不在这台机器上</h3>
+<table>
+  <thead><tr><th style="width:250px">查证项</th><th>结果</th></tr></thead>
+  <tbody>
+    <tr><td>用户截图</td><td>C 盘重装安装目录下 <code>Label\</code> 内含 <code>Label.mod</code>、<code>Label.ncprog</code>、<code>Label.plc</code>（红框）、<code>Label.target</code>、<code>Label.toc</code> → <b>这是一个完整 Tocs 模块</b>（<code>.toc</code> 就是模块注册文件）</td></tr>
+    <tr><td><code>01_安装源/</code> 实际内容</td><td class="absent">仅 <code>README.md</code>（1 个文件），无安装树</td></tr>
+    <tr><td><code>.gitignore</code></td><td><code>/01_安装源/*</code> + <code>!/01_安装源/README.md</code> → <b>安装树按设计不入库</b></td></tr>
+    <tr><td><code>git ls-files 01_安装源</code></td><td>只有 <code>README.md</code></td></tr>
+    <tr><td><code>git log --all</code> 全历史</td><td>从未出现任何 <code>Label.*</code> 文件</td></tr>
+    <tr><td>全工作区 + <code>/home/trae</code> 检索</td><td>无 <code>Label.*</code>；<code>04_快照备份/</code> 也不在本机（同样被 gitignore，README 注明“保留在本地 D 盘”）</td></tr>
+  </tbody>
+</table>
+<div class="note">
+  <b>结论：</b>本轮同样不是“漏查”——<b>文件物理上不在仓库里</b>，被 <code>.gitignore</code> 排除；上一轮的检索范围已覆盖仓库全部 46 个文件。<br>
+  <b>顺带一个流程漏洞（建议修）：</b>把 <code>Label</code> 模块放进 <code>01_安装源</code> 等于<b>永久不入库</b>，重装即丢。这类“软件自带但需要定制/参考”的模块应归档到 <code>05_知识库</code>（文本体量小）或 <code>03_定制与补丁</code> 并在 <code>catalog.csv</code> 登记；<code>01_安装源</code> 只放安装包。
+</div>
+<div class="note" style="border-left:4px solid #2a5f9e">
+  <b>本节的性质：</b>在拿到 5 个文件之前，本节给的是<b>“读什么、怎么读、读到什么算通过”</b>的可执行方案与判据，<b>不含任何对文件内容的猜测</b>。文件一到（只读复制或现场回传文本），可按 3.4 矩阵逐格填实。
+</div>
+
+<h3>3.2 五个文件：能静态读到什么 / 必须 PlcEditor 打开</h3>
+<table>
+  <caption>判断依据：文件类型与 NcStudio 的模块加载机制（<code>Boot.lua</code> 的 <code>Load_Tocs</code> → <code>*.toc</code> 的 <code>Manifest</code> → 逐个加载 .mod/.ncprog/.target/.plc）。<b>不臆测具体内容。</b></caption>
+  <thead><tr><th style="width:130px">文件</th><th style="width:150px">类型判断</th><th style="width:300px">静态可读内容（文本，可直接 Get-Content）</th><th style="width:230px">必须现场确认 / 需 PlcEditor</th></tr></thead>
+  <tbody>
+    <tr><td><code>Label.toc</code></td><td>文本 Lua（模块注册）</td>
+      <td><code>Tocs.Label = {}</code>；<code>Tocs.Label.Manifest</code> 列出本模块要加载的文件与顺序；<code>Create/Initialize/Launch</code> 里的对象与事件注册；模块目录来源</td>
+      <td>无（纯文本）；但要确认它<b>是否被 <code>Tocs.lua</code> 覆盖路径</b>（决定读程序目录还是 OEM 目录）</td></tr>
+    <tr><td><code>Label.mod</code></td><td>文本（模块/参数定义）</td>
+      <td>参数组与默认值（贴标位置、延时、脉宽、真空/吹气时间、重试次数、超时阈值）；<code>Phoenix.G.Label.*</code> 之类的地址结构</td>
+      <td>参数的界面归属与量纲，需在 NcConfig/界面核对</td></tr>
+    <tr><td><code>Label.ncprog</code></td><td>文本 Lua（NC 程序）</td>
+      <td><b>最有价值</b>：全部动作命令、10 步时序、延时/超时/重试、状态量、报警分支、<code>CLR.Log</code> 文案、调用的 C# 接口名</td>
+      <td>无（纯文本，注意 GBK 编码）</td></tr>
+    <tr><td><code>Label.target</code></td><td>文本（对外函数绑定）</td>
+      <td>对外暴露的 <code>Target.*</code> 函数名 —— 决定“谁触发贴标”（ScriptCommands？Tasks？M 码？）</td>
+      <td>无（纯文本）</td></tr>
+    <tr><td><code>Label.plc</code></td><td><b>二进制 / 需 PlcEditor</b>（截图专用图标）</td>
+      <td class="absent">最多只能取：文件头/版本串、可打印字符串（残留的端口名、中文注释片段）、文件大小。<b>拿不到梯形图逻辑、定时器设定值、沿触发与互锁</b></td>
+      <td class="absent"><b>必须</b>用 PlcEditor 打开：输入输出点映射、线圈/触点逻辑、定时器、互锁顺序、报警置位条件</td></tr>
+  </tbody>
+</table>
+<div class="note" style="border-left:4px solid #c0392b">
+  <b>关于 <code>Label.plc</code>（明确边界，不猜）：</b>本轮<b>无法</b>给出“10 步时序是否已实现、四个约束是否已做”的结论，因为这些只存在于梯形图里。静态手段只能做一件事：<b>看有没有相关端口名/注释字符串</b>，用来佐证“这个 plc 有没有参与贴标动作”。真正的判定只有两条路——① 现场 PlcEditor 打开看；② 按第十节 S4~S11 实测反推（点动 + 顺序验证 + 异常验证，效果等价于看梯形图）。
+</div>
+
+<h3>3.3 静态读取命令（只读，复制即用）</h3>
+<div class="scroll" style="max-height:280px"><pre style="margin:0;font-size:12.3px;line-height:1.65;white-space:pre-wrap"># 0) 先定位 Label 模块真实路径（可能有多份副本）
+Get-ChildItem C:\,D:\ -Recurse -Directory -Filter 'Label' -ErrorAction SilentlyContinue |
+  Select-Object FullName,LastWriteTime | Format-Table -Auto
+
+# 1) 列出模块内容与体量（体量能反推复杂度）
+Get-ChildItem &lt;LabelPath&gt; | Select-Object Name,Length,LastWriteTime | Format-Table -Auto
+
+# 2) 文本文件直接读（.lua/.ncprog/.mod/.target/.toc 多为 GBK 无 BOM）
+Get-Content &lt;LabelPath&gt;\Label.toc
+Get-Content &lt;LabelPath&gt;\Label.ncprog        # 重点
+Get-Content &lt;LabelPath&gt;\Label.mod
+Get-Content &lt;LabelPath&gt;\Label.target
+
+# 3) Label.plc 只能取头部与可打印字符串（不能得逻辑）
+Format-Hex &lt;LabelPath&gt;\Label.plc | Select-Object -First 4
+Select-String -Path &lt;LabelPath&gt;\Label.plc -Pattern '[\x20-\x7E]{4,}' -AllMatches -Encoding Default |
+  ForEach-Object { $_.Matches.Value } | Sort-Object -Unique
+
+# 4) 一次性把“贴标相关关键词”在 4 个文本文件里全扫出来
+Get-ChildItem &lt;LabelPath&gt;\Label.* -Include *.toc,*.mod,*.ncprog,*.target -Recurse |
+  Select-String -Pattern 'AutoOption\.|Phoenix\.G\.|#Ch0\.|#Setting\.|Port|Input|Output|Delay|Timeout|Retry|Alarm|报警|超时|重试' -Encoding Default |
+  Select-Object Path,LineNumber,Line | Format-Table -Wrap</pre></div>
+
+<h3>3.4 回填矩阵：11 个信号该由哪个文件回答</h3>
+<table>
+  <caption>文件到手后按此表逐格填实；「可能翻盘」列指上一轮基于“无模块源码”得出的结论需要改写的可能性。</caption>
+  <thead><tr><th style="width:150px">要查的东西</th><th style="width:210px">首选文件</th><th style="width:330px">要抓的具体内容</th><th>可能翻盘</th></tr></thead>
+  <tbody>
+    <tr><td>YA/YB/YC/YD/YE 输出</td><td><code>Label.ncprog</code> → <code>Label.plc</code></td><td>命令名与端口绑定（如 <code>#Setting.Port[...]</code> 或 <code>CLR.SetPhoenix("...Port")</code>），以及是否<b>自带独立 Y 点</b></td><td><b>是</b>：若已自带，主表 24/25 行从“缺失”改为“已实现”；且<b>不能</b>再复用 Vacuo/Blow1（会抢同一 Y 点）</td></tr>
+    <tr><td>X2~X7 输入</td><td><code>Label.plc</code>（+ IOMap.cfg）</td><td>输入点地址、常开常闭、是否加了滤波</td><td>是：从“需映射”改为“已映射，只待核对地址”</td></tr>
+    <tr><td>10 步时序</td><td><code>Label.ncprog</code></td><td>是否按 YD+YE → X7 → YC → X2 → YA → X4 → YC → X6 → 保压 → YB → X7 消失 → X3 → YB → X5 排布</td><td><b>关键</b>：直接决定“必改 0 还是 1”</td></tr>
+    <tr><td>延时/脉宽/真空/吹气/保压</td><td><code>Label.mod</code> + <code>Label.ncprog</code></td><td>参数名与默认值、<code>Pause{P=...}</code>、定时器常数</td><td>是：从“参数缺失”改为“已有参数，只需整定”</td></tr>
+    <tr><td>重试与超时</td><td><code>Label.ncprog</code>（+ plc 定时器）</td><td><code>Retry</code>/<code>Timeout</code>/计数上限、超时后动作（停机/报警/重试）</td><td>是：X7 双向超时可能已实现</td></tr>
+    <tr><td>报警分支</td><td><code>Label.ncprog</code> + <code>Label.plc</code></td><td><code>CLR.Log("Warning"/"Error", ...)</code>、报警置位、是否停机</td><td>是：主表 27 行可能从“必须新增”改为“已有，需核对阈值”</td></tr>
+    <tr><td>谁触发贴标</td><td><code>Label.target</code> + <code>Label.toc</code></td><td>对外函数名；是否被 <code>Tasks</code>/<code>ScriptCommands</code>/M 码调用</td><td>是：决定 M 码绑定是否必需</td></tr>
+    <tr><td>是否顶替工位完成信号</td><td><code>Label.ncprog</code></td><td>是否出现 <code>Out_gwywc</code>/<code>Gwywcsc</code>/<code>LabelCompleted</code></td><td>否（这是要“防止发生”，读到就用它证明有没有混接）</td></tr>
+  </tbody>
+</table>
+
+<h3>3.5 四个重点：在 Label 模块里的检索判据</h3>
+<table>
+  <thead><tr><th style="width:200px">重点</th><th style="width:330px">在 <code>Label.ncprog</code> 里搜这些词</th><th>判据（读到什么算“已做对”）</th></tr></thead>
+  <tbody>
+    <tr><td>① 旋转允许 X2 与下压/退回的先后</td><td><code>X2</code> <code>旋转位置</code> <code>允许旋转</code> <code>YC</code> <code>前压</code> <code>下压</code> <code>Delay</code></td>
+      <td>能看到“先断 YC → 等 X2=1 → 再给 YA”的**先后判断**（<code>if</code>/<code>Wait</code>/<code>while</code>）；若 X2 只是被读来记日志、不参与放行条件 → 视为<b>互锁缺失</b></td></tr>
+    <tr><td>② YC/YB 双电控互斥</td><td><code>YB</code> <code>退回</code> <code>YC</code> <code>同时</code> <code>Conflict</code> <code>Interlock</code></td>
+      <td>给 YC 前置“先置 YB=false”、给 YB 前置“先置 YC=false”；<b>只看到两个独立赋值而无互相清零</b> → 互斥缺失</td></tr>
+    <tr><td>③ X7 双向判据报警</td><td><code>X7</code> <code>标签</code> <code>负压</code> <code>Timeout</code> <code>超时</code> <code>Retry</code> <code>Alarm</code> <code>Warning</code></td>
+      <td>步 2 有“等 X7=1，超时报警”；步 7 有“等 X7=0，超时报警”；<b>两个方向都在</b>才算完整；只有一个方向 → 缺一半</td></tr>
+    <tr><td>④ 到位信号不顶替工位完成</td><td><code>Out_gwywc</code> <code>Gwywcsc</code> <code>LabelCompleted</code> <code>Complete</code> <code>完成</code></td>
+      <td>X6/X4 只驱动步进；<b>不得</b>出现“X6 → 置位工位完成”。若出现，即为撞机隐患，必须拆开</td></tr>
+  </tbody>
+</table>
+
+<h3>3.6 对上一轮结论的三处更正（重要）</h3>
+<table>
+  <thead><tr><th style="width:60px">#</th><th style="width:300px">上一轮结论</th><th>更正为</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>“贴标不是独立 Tocs 模块，是内置在多文件任务+双工位里”</td>
+      <td><b>两套并存</b>：<code>Label</code> 模块（机构动作：.ncprog/.plc/.mod）负责“怎么贴”；<code>MultiFilesTask + Cs_*</code>（任务/产线）负责“贴哪张、贴完算不算完”。二者通过 IOMap 与状态量衔接。</td></tr>
+    <tr><td>2</td><td>主表 24~28 行把 YA/YB/YC/X2/X7 判为“软件侧确无实现”</td>
+      <td>该判定只在“只看得到资源键”的前提下成立。<b>已知存在 Label 模块，这些很可能已实现</b> → 降级为“待读 Label 模块确认”，<b>避免让开发重复造轮子</b>（重要，直接关系工作量与风险）。</td></tr>
+    <tr><td>3</td><td>判定分叉点 = “<code>Auto.plc</code> 是否含 10 步时序”</td>
+      <td>分叉点改为 <b>“<code>Label.ncprog</code>/<code>Label.plc</code> 是否已含 10 步”</b>；<code>Auto.plc</code> 只需确认是否参与急停互锁（<code>EStopSource</code>）与是否与 Label 抢点。</td></tr>
+  </tbody>
+</table>
+
+<h3>3.7 更新后的判定（沿用优先）</h3>
+<div class="note" style="border-style:solid;border-color:#c9d6e6">
+  <b>情形 A（Label 模块已实现 10 步 + 四个约束）→ 必改 0 项。</b>只做：<code>IOMap.cfg</code> 点位映射核对 + 参数整定 + 验收复验。这是最可能的情况（模块自带 .plc 说明动作逻辑是随模块发布的）。<br>
+  <b>情形 B（已实现大部分，缺互斥/报警）→ 必改 1~2 处</b>，且必须改在 <code>Label.ncprog</code>/<code>Label.plc</code> 内，<b>不要</b>改 <code>ScriptCommands.lua</code> 通用层（否则影响其他机型）。<br>
+  <b>情形 C（Label 模块只有框架、未实现动作）→ 必改 1 个改动单元</b>（在 Label 模块内补 10 步）。<br>
+  <b>新增的一条硬提醒：</b>若 <code>Label.ncprog</code> 已自带 YA~YE 的端口绑定，<b>就绝不能再让贴标走 <code>Vacuo</code>/<code>Blow1</code></b>——两个模块驱动同一 Y 点会互相打断。必须先读 3.2 的端口绑定，再决定“复用”还是“各用各的”。
+</div>
+
+<h2>四、三层覆盖度矩阵（留档情况）</h2>
 <table>
   <caption>结论：脚本层“有文件但无贴标逻辑”；配置层“只有按键表，没有 IO/PLC”；多语言层“英文全、中文与面板配置无贴标项”。</caption>
   <thead><tr><th style="width:90px">层级</th><th style="width:230px">本需求要查的文件</th><th style="width:110px">仓库是否留档</th><th>实际情况与证据</th></tr></thead>
@@ -304,15 +429,20 @@ B.退回到位（X5）
     <tr><td><code>OEMConfig\StubCommands.zua</code></td><td><span class="tag t-no">已留档</span></td><td>72 行，K1~K34 全绑定，<b>仅 K4、K5 为空闲</b>；<code>MCodeCommandsBinding.K1~K34</code> 全 <code>nil</code></td></tr>
     <tr><td><code>OEMConfig\Tocs.lua</code> / <code>App.cfg</code> / <code>Connection.cfg</code></td><td><span class="tag t-must">未留档</span></td><td class="absent">仓库无；版本与控制器信息来自知识库记录</td></tr>
     <tr><td><code>MultiTaskManageConfig.lua</code>（多任务/贴标配置）</td><td><span class="tag t-must">未留档</span></td><td class="absent">仅能从资源键 <code>MultiFilesTask.ConfigrationFailed</code>（“Failed to read the configuration file, please check the MultiTaskManageConfig.lua file”）确认其存在</td></tr>
-    <tr><td rowspan="3">多语言层</td><td><code>StringResources.en-US.resx</code></td><td><span class="tag t-no">已留档</span></td><td>35908 行 / 11918 条；<b>贴标相关 103 个键</b>（第 4.3 节全列）。与 20261217 英文补丁相比仅 1 处差异（<code>Cleaner</code>→<code>Vacuum Cleaner</code>）→ 贴标键均为原厂内容，团队未改过</td></tr>
+    <tr><td rowspan="5">模块层<br>（现场机）</td><td><code>Tocs\Label\Label.toc</code></td><td><span class="tag t-must">未留档</span></td><td class="absent">现场机存在；<code>.gitignore</code> 排除 <code>01_安装源/*</code>，故未入库（见第三节）</td></tr>
+    <tr><td><code>...\Label\Label.mod</code></td><td><span class="tag t-must">未留档</span></td><td class="absent">参数定义与默认值（延时/脉宽/重试/超时）应在其中，需现场取回</td></tr>
+    <tr><td><code>...\Label\Label.ncprog</code></td><td><span class="tag t-must">未留档</span></td><td class="absent"><b>最关键</b>：10 步时序、命令、报警分支应在其中；文本可静态读</td></tr>
+    <tr><td><code>...\Label\Label.target</code></td><td><span class="tag t-must">未留档</span></td><td class="absent">对外触发函数名，决定贴标由谁调用</td></tr>
+    <tr><td><code>...\Label\Label.plc</code></td><td><span class="tag t-must">未留档</span></td><td class="absent"><b>二进制/需 PlcEditor</b>；静态只能取字符串，逻辑必须 PlcEditor 或实测反推</td></tr>
+    <tr><td rowspan="3">多语言层</td><td><code>StringResources.en-US.resx</code></td><td><span class="tag t-no">已留档</span></td><td>35908 行 / 11918 条；<b>贴标相关 103 个键</b>（第 5.3 节全列）。与 20261217 英文补丁相比仅 1 处差异（<code>Cleaner</code>→<code>Vacuum Cleaner</code>）→ 贴标键均为原厂内容，团队未改过</td></tr>
     <tr><td><code>StringResources.zh-CN.resx</code></td><td><span class="tag t-must">未留档</span></td><td class="absent">仓库无中文主资源；中文界面文案无法静态核对（现场是 zh-CN）</td></tr>
     <tr><td><code>PanelConfig.zh/en.resx</code> + <code>GeneralCommands.xml</code></td><td><span class="tag t-no">已留档</span></td><td>1192 行 / 20 行；<b>无任何贴标项</b>（面板配置只服务于 NcConfig 的下拉，贴标按钮不在此处）</td></tr>
   </tbody>
 </table>
 
-<h2>四、软件侧现状（贴标相关）</h2>
+<h2>五、软件侧现状（贴标相关）</h2>
 
-<h3>4.1 脚本层：命令 / 触发条件 / 时序 / 状态流转</h3>
+<h3>5.1 脚本层：命令 / 触发条件 / 时序 / 状态流转</h3>
 <table>
   <thead><tr><th style="width:150px">项目</th><th style="width:170px">现状</th><th>证据（文件 / 行）</th><th style="width:300px">对本需求的影响</th></tr></thead>
   <tbody>
@@ -328,7 +458,7 @@ B.退回到位（X5）
   </tbody>
 </table>
 
-<h3>4.2 配置层：IO 点位 / K 键位 / 模块覆盖 / 急停源</h3>
+<h3>5.2 配置层：IO 点位 / K 键位 / 模块覆盖 / 急停源</h3>
 <table>
   <caption>点位数据来源：知识库《当前机型定制说明.md》（仓库内无 IOMap.cfg，无法复核全表；带 ★ 为贴标最可能复用点）。</caption>
   <thead><tr><th style="width:170px">项</th><th style="width:150px">点位 / 键位</th><th style="width:110px">方向</th><th>说明</th></tr></thead>
@@ -349,7 +479,7 @@ B.退回到位（X5）
   </tbody>
 </table>
 
-<h3>4.3 多语言层：贴标相关资源键全量（103 个唯一键，下表 104 行含 1 条重复）</h3>
+<h3>5.3 多语言层：贴标相关资源键全量（103 个唯一键，下表 104 行含 1 条重复）</h3>
 <p style="color:var(--sub);font-size:12.8px;margin:0 0 6px">文件：<code>02_交付件\20261218_客户机补丁包\files\C\Bin\Resources\StringResources.en-US.resx</code>（UTF-8 BOM，已确认原厂内容）。中文主资源未留档，中文文案一栏现场核对。</p>
 
 <details open>
@@ -543,9 +673,9 @@ B.退回到位（X5）
 </tbody></table></div>
 </details>
 
-<h2>五、差异对照表（主表）</h2>
+<h2>六、差异对照表（主表）</h2>
 <p style="color:var(--sub);font-size:12.8px;margin:0 0 8px">
-「是否必须改」口径：<span class="tag t-no">否·沿用</span> 只调参数 / 点位即可；<span class="tag t-wait">待确认</span> 需现场实测或厂商资料；<span class="tag t-must">必改</span> 不补就不通；<span class="tag t-conf">冲突</span> 点位/资源冲突。<br><b>判定结果：</b>1~23 行（原有定制面）必改 <b>0 条</b>；24~32 行（15 芯新增信号）<b>必改 6 条</b>——它们全部落在“10 步时序”这一件事上，因此实际交付量仍只是 <b>1 个改动单元（Auto.plc 时序）</b>，且以 S0 查证 Auto.plc 是否已含为前提。
+「是否必须改」口径：<span class="tag t-no">否·沿用</span> 只调参数 / 点位即可；<span class="tag t-wait">待确认</span> 需现场实测或厂商资料；<span class="tag t-must">必改</span> 不补就不通；<span class="tag t-conf">冲突</span> 点位/资源冲突。<br><b>判定结果：</b>1~23 行（原有定制面）必改 <b>0 条</b>；24~32 行（15 芯新增信号）中 6 条原标“必改”，但因<b>已确认存在 <code>Label</code> 模块</b>（第三节），这 6 条<b>降级为“待模块确认”</b>：模块里已实现就归零。它们全部落在“10 步时序”这一件事上，实际交付量最多仍是 <b>1 个改动单元</b>，且以 S0 读通 Label 模块为前提。
 </p>
 <table>
   <caption>共 32 行：1~23 行为原有定制面（「硬件要求」列已按 2026-12-23 补入的 15 芯接口与 10 步流程回填）；24~32 行为 15 芯新增的信号与约束。</caption>
@@ -748,7 +878,7 @@ B.退回到位（X5）
       <td>无 <code>AutoOption</code> 成员、无命令、无 IOMap 点位（<code>PosCyl</code> 语义不同不可借用）</td>
       <td>第 1 路；“旋转 90 度”，步 4 开、步 8 关，回 0° 靠断气（弹簧复位）</td>
       <td><span class="tag t-must">实现缺失</span></td>
-      <td><span class="tag t-must">必改</span><br>随 10 步时序一并做（门二时）</td>
+      <td><span class="tag t-wait">待模块确认</span><br>随 10 步时序一并做（门二时）</td>
       <td>IO 诊断单点 YA：吸头应转 90° 且 X4 变 1；断开 YA 后应自动回位且 X3 变 1</td>
     </tr>
     <tr>
@@ -756,7 +886,7 @@ B.退回到位（X5）
       <td>无成员/命令/点位；<b>也没有成对互斥机制</b>（AutoOption 各成员是独立布尔量）</td>
       <td>第 2、9 路：同一气缸上下两线圈，<b>禁止同时得电</b>；断电保持位置（无弹簧复位）</td>
       <td><span class="tag t-must">实现缺失 + 互斥缺失</span></td>
-      <td><span class="tag t-must">必改</span><br>互斥必须做（时序内或命令内）</td>
+      <td><span class="tag t-wait">待模块确认</span><br>互斥必须做（时序内或命令内）</td>
       <td>先 YB 到位（X5=1）再给 YC（X6=1）；任何时候确认 YB 与 YC 不同时为 1</td>
     </tr>
     <tr>
@@ -764,7 +894,7 @@ B.退回到位（X5）
       <td>无点位、无互锁；现有命令都是“各点各的 toggle”</td>
       <td>第 8 路：“气缸到位允许旋转的感应，气缸停下来，旋转成功后，再下降” → <b>YC 必须先断才可 YA</b></td>
       <td><span class="tag t-must">实现缺失</span></td>
-      <td><span class="tag t-must">必改</span><br>不做有撞机风险</td>
+      <td><span class="tag t-wait">待模块确认</span><br>不做有撞机风险</td>
       <td>不带板、Z 抬起：强制 YC=1 再给 YA=1，确认被阻止；再按 YC↑→X2→YA↑ 顺序走一遍应通</td>
     </tr>
     <tr>
@@ -772,7 +902,7 @@ B.退回到位（X5）
       <td>无点位；软件侧<b>没有任何“标签缺失/未贴出”报警键</b>（<code>UI.NotFindBarCode</code> 是条码，不可挪用）</td>
       <td>第 13 路 NPN：步 2 起 N 秒内须出现（否则无标签）；步 7 起 N 秒内须消失（否则未贴出）</td>
       <td><span class="tag t-must">实现缺失</span></td>
-      <td><span class="tag t-must">必改</span><br>建议 PLC 定时器 + 挂现成报警通道</td>
+      <td><span class="tag t-wait">待模块确认</span><br>建议 PLC 定时器 + 挂现成报警通道</td>
       <td>① 不装标签纸跑一张 → 应在 N 秒内报警停机<br>② 人为让标签粘住不脱 → 应在 N 秒内报警停机</td>
     </tr>
     <tr>
@@ -804,7 +934,7 @@ B.退回到位（X5）
       <td>无专用“保压”参数；只能用 <code>Pause{P=...}</code> 范式或 PLC 定时器</td>
       <td>步 6：“关 YE + 关 YC，保压延时（不需要时延时值设 0）”</td>
       <td><span class="tag t-warn">参数缺失</span></td>
-      <td><span class="tag t-must">必改</span><br>加 1 个可设参数</td>
+      <td><span class="tag t-wait">待模块确认</span><br>加 1 个可设参数</td>
       <td>设 0 与设 500ms 各贴一张，比对标签贴合度；确认参数确实生效</td>
     </tr>
     <tr>
@@ -812,13 +942,13 @@ B.退回到位（X5）
       <td>无</td>
       <td>前置条件 B：退回到位 X5；<b>X5 不到可先关 YC 再开 YB，直到 X5 出现</b></td>
       <td><span class="tag t-must">实现缺失</span></td>
-      <td><span class="tag t-must">必改</span><br>时序内实现</td>
+      <td><span class="tag t-wait">待模块确认</span><br>时序内实现</td>
       <td>手动把气缸压到下压位（X5=0）后下发数据：应自动先关 YC 再开 YB，直至 X5=1 才继续</td>
     </tr>
   </tbody>
 </table>
 
-<h2>六、与本需求相关的「不要改」项</h2>
+<h2>七、与本需求相关的「不要改」项</h2>
 <table>
   <caption>前 4 条来自知识库《已知Bug与修复记录.md》「确认不是缺陷」清单；后 5 条是本次贴标检查中新识别、性质相同（看着像 bug 实为原厂设计/键名主键）的项。</caption>
   <thead><tr><th style="width:56px">#</th><th style="width:250px">项目</th><th style="width:330px">看着像问题的地方</th><th>为什么不能改</th></tr></thead>
@@ -836,7 +966,7 @@ B.退回到位（X5）
 </table>
 <p style="color:var(--sub);font-size:12.8px;margin-top:8px">另：<code>UserScriptCommands.lua</code> L5 把 <code>Vacuo</code> 的显示名改为“真空泵1”，但读写仍是 <code>AutoOption.Vacuo</code> —— 属既有定制，<b>贴标要复用真空泵时直接复用该命令，不要再新建同名命令</b>。</p>
 
-<h2>七、硬件资料现状与仍需确认项</h2>
+<h2>八、硬件资料现状与仍需确认项</h2>
 <div class="note">
   <b>已补齐（第二节）：</b>15 芯接口定义、SE 动作流程 10 步、信号符号（YA~YE / X2~X7）与各步完成条件。<br>
   <b>仍缺三类：</b>① <b>电气参数</b>（输出公共端极性、阀线圈电流、传感器 NPN/PNP 与常开常闭、输入点是否兼容 NPN）② <b>机械/工艺参数</b>（旋转 90° 公差、下压行程、保压时间、真空度、吹气压力、标签纸规格）③ <b>现场配置实况</b>（<code>Auto.plc</code> 是否已含时序、<code>IOMap.cfg</code> 余量、<code>MultiTaskManageConfig.lua</code> 现值）。
@@ -862,7 +992,7 @@ B.退回到位（X5）
   </tbody>
 </table>
 
-<h2>八、现场只读采集清单</h2>
+<h2>九、现场只读采集清单</h2>
 <p style="color:var(--sub);font-size:12.8px;margin:0 0 8px">以下均为<b>只读</b>命令，仅读取与打印，不改任何文件。建议把输出连同下一节的复验记录一起留档。</p>
 <table>
   <thead><tr><th style="width:56px">#</th><th style="width:150px">要确认的事</th><th>只读命令（PowerShell，管理员）</th></tr></thead>
@@ -880,16 +1010,16 @@ B.退回到位（X5）
   </tbody>
 </table>
 
-<h2>九、今天下午现场验证顺序（按此顺序执行）</h2>
+<h2>十、今天下午现场验证顺序（按此顺序执行）</h2>
 <div class="note" style="border-style:solid;border-color:#e2b9b3">
   <b>安全前置：</b>YC/YB 为<b>双电控阀、断电不复位</b>，接线与点动前必须“断气 + 断使能 + 手离机构”；S8 不建议硬试两路同时得电（有卡阀/烧线圈风险），改为在软件侧做好互斥后再验证。所有步骤均在<b>不带板、Z 抬起</b>状态下先走一遍。
 </div>
 <table>
   <thead><tr><th style="width:56px">序</th><th style="width:200px">步骤</th><th style="width:330px">怎么做</th><th>通过标准（不通过就记为该行的“必改”证据）</th></tr></thead>
   <tbody>
-    <tr><td>S0</td><td><b>定主控</b>（最关键，先做）</td>
-      <td><code>Select-String -Path D:\Weihong\NcStudio\OEMConfig\Tocs\Auto.plc -Pattern 'X2|X3|X4|X5|X6|X7|YA|YB|YC|YD|YE|贴标|Label' -Encoding Default</code></td>
-      <td>能明确回答“10 步时序是否已在 PLC 里”：<b>有</b>→走门一（必改 0，只做点位映射）；<b>没有</b>→走门二（必改 1，Auto.plc 新增 10 步）</td></tr>
+    <tr><td>S0</td><td><b>读通 Label 模块</b>（最关键，先做）</td>
+      <td>先把 <code>Label</code> 目录只读复制回来（或现场 <code>Get-Content</code> 回传文本），按 <code>Label.toc → Label.ncprog → Label.mod → Label.target → Label.plc(PlcEditor)</code> 顺序读；命令见第三节 3.3<br>同时：<code>Select-String -Path ...\OEMConfig\Tocs\Auto.plc -Pattern 'Label|EStop' -Encoding Default</code> 仅确认 Auto.plc 是否参与</td>
+      <td>能明确回答“<b>10 步时序与四个约束是否已在 Label 模块里</b>”：全是→<b>必改 0</b>（只做 IOMap 映射+参数整定）；部分缺→<b>必改 1~2 处</b>（改在 Label 模块内）；只有框架→<b>必改 1 个单元</b></td></tr>
     <tr><td>S1</td><td>定点位余量（只读）</td><td>读 <code>OEMConfig\IOMap.cfg</code>：统计已用输入/输出与剩余；顺带记下 <code>Vacuo</code> 的实际 Y 点</td>
       <td>能列出 5 出 6 入的<b>候选分配表</b>（含 EX31A 备用点），且不与已用的 Y02/Y09/Y10/Y11/Y17、EX31A.Y03 冲突</td></tr>
     <tr><td>S2</td><td>定参数现值（只读）</td><td>读 ActiveConfig 参数与 <code>MultiTaskManageConfig.lua</code>，抄下 <code>ArrangeType</code>、<code>ProcessingType</code>、<code>AdsorptionDelay</code>、<code>BreakDelay</code>、<code>Cs_*</code> 现值</td>
@@ -912,12 +1042,12 @@ B.退回到位（X5）
       <td>偏差在确认值内；状态走到 <code>LabelCompleted</code>；对外完成信号在<b>整板结束</b>才出</td></tr>
     <tr><td>S11</td><td><b>三个异常（必做）</b></td><td>① 不装标签纸 ② 让标签粘住不脱 ③ 拔掉 X7 信号线</td>
       <td>三种情况都应在设定时间内<b>停机报警</b>。当前预期“不报警/傻等” → 即 2.3-③ 的必改证据</td></tr>
-    <tr><td>S12</td><td>回填本清单</td><td>把 S1~S11 实测值填进第二节 2.1/2.2 与第五节 24~32 行</td>
+    <tr><td>S12</td><td>回填本清单</td><td>把 S1~S11 实测值填进第二节 2.1/2.2 与第六节 24~32 行</td>
       <td>「硬件要求 / 待现场确认」列全部清零，可直接作为开发执行单</td></tr>
   </tbody>
 </table>
 
-<h2>十、验收现象与复验步骤</h2>
+<h2>十一、验收现象与复验步骤</h2>
 <table>
   <thead><tr><th style="width:56px">#</th><th style="width:230px">场景</th><th style="width:400px">应看到的现象（验收标准）</th><th>复验步骤</th></tr></thead>
   <tbody>
@@ -931,12 +1061,13 @@ B.退回到位（X5）
   </tbody>
 </table>
 
-<h2>十一、证据索引（可复核）</h2>
+<h2>十二、证据索引（可复核）</h2>
 <div class="kv">
   <b>脚本层</b><span><code>02_交付件\20261218_客户机补丁包\files\C\UI\ScriptCommands.lua</code>（2419 行，GBK 无 BOM）· <code>...\UI\UserScriptCommands.lua</code>（100 行）· <code>...\UI\Scripts\Scripts.lua</code>（2367 行）· <code>...\Bin\Boot.lua</code>（210 行）· <code>...\Tocs\Project\Project.toc</code>（521 行）· <code>...\Tocs\{CylinderMagazine,User}\CylinderMagazine.ncprog</code></span>
   <b>配置层</b><span><code>...\files\D\OEMConfig\StubCommands.zua</code>（72 行）· <code>03_定制与补丁\历史补丁\20261217_现场补丁\StubCommands.zua</code>（同内容）· <b>IOMap.cfg / Auto.plc / App.cfg / Connection.cfg / Tocs.lua / MultiTaskManageConfig.lua 仓库内不存在</b>（<code>git log --all --name-only</code> 亦无）</span>
   <b>多语言层</b><span><code>...\files\C\Bin\Resources\StringResources.en-US.resx</code>（35908 行 / 11918 条 / 贴标相关 103 个键）· <code>...\NcConfig\AddIns\NcConfig\PanelConfig\PanelConfig.{zh,en}.resx</code>（610 / 592 行，无贴标项）· <code>GeneralCommands.xml</code>（20 行，无贴标项）</span>
   <b>知识库</b><span><code>05_知识库\当前机型定制说明.md</code>（端口命令表 L16-30、K 键位表 L32-42、Auto.plc 急停源 L51-59）· <code>05_知识库\已知Bug与修复记录.md</code>（已修复 10 条 L9-20、<b>确认不是缺陷 4 条 L22-27</b>）· <code>05_知识库\README.md</code></span>
+  <b>Label 模块（现场机）</b><span><code>C:\Program Files\Weihong\NcStudio\Tocs\Label\</code>：<code>Label.mod / Label.ncprog / Label.plc / Label.target / Label.toc</code>（用户截图确认）· <b>仓库内不存在</b>，因 <code>.gitignore</code> 的 <code>/01_安装源/*</code> 规则 · <code>git log --all</code> 从未出现 · 读取方案见第三节 3.2/3.3</span>
   <b>硬件资料</b><span><code>/data/user/resources</code> 仅含上述 2 份 md，<b>无</b>打印机/贴标机接口定义与参数表</span>
   <b>WH 仓库</b><span>分支 <code>trae/agent-c2d71dc24f63487d</code>，仅 5 个 <code>.gitkeep</code>，无任何贴标实现</span>
   <b>编码约束</b><span><code>.lua</code> GBK 无 BOM；<code>.resx</code>/<code>catalog.csv</code>/<code>.ps1</code> UTF-8 BOM —— 后续若落地改动必须原样保持</span>
@@ -944,7 +1075,7 @@ B.退回到位（X5）
 
 <div class="foot">
   本清单为只读检查结果，未修改 NcStudioRepo 与 WH 中任何既有文件；本文件为新增文档，位于 <code>/workspace/WH-xdj3juae/docs/20261223_贴标功能差异对照清单.html</code>。<br>
-  打印机侧硬件资料已于 2026-12-23 补入（第二节），主表第 4 列已按 15 芯接口与 10 步流程回填，新增 24~32 行覆盖 9 个“软件侧确无实现”的信号与约束。<b>当前唯一的分叉点是“10 步时序在不在 Auto.plc 里”</b>：在 → 必改 0（只做点位映射）；不在 → 必改 1（Auto.plc 新增时序，含 X2 顺序互锁、YC/YB 双电控互斥、X7 双向超时报警、保压延时参数）。<b>今天下午按第九节 S0→S12 顺序执行</b>，S0 先定主控，S7/S11 两步是判定“必改”的关键证据。
+  打印机侧硬件资料已于 2026-12-23 补入（第二节），主表第 4 列已按 15 芯接口与 10 步流程回填，新增 24~32 行覆盖 9 个“软件侧确无实现”的信号与约束。<b>当前唯一的分叉点是“10 步时序在不在 Auto.plc 里”</b>：在 → 必改 0（只做点位映射）；不在 → 必改 1（Auto.plc 新增时序，含 X2 顺序互锁、YC/YB 双电控互斥、X7 双向超时报警、保压延时参数）。<b>今天下午按第十节 S0→S12 顺序执行</b>，S0 先定主控，S7/S11 两步是判定“必改”的关键证据。
 </div>
 
 </div>
