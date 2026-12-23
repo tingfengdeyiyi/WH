@@ -72,6 +72,7 @@
   </div>
 </header>
 
+<div class="note" style="border-left:4px solid #2a5f9e"><b>先看这个：</b>如果只想回答“还缺什么、缺了卡在哪、今天下午能不能干”，直接看<b>第十二节「缺口盘点」</b>（29 项，按 P0/P1/P2 排序，并分为“可先按默认值试”与“必须先确认否则不能动”两档）。</div>
 <h2>一、先看结论</h2>
 <div class="lead">
   <div class="bad">
@@ -1061,7 +1062,192 @@ Get-ChildItem &lt;LabelPath&gt;\Label.* -Include *.toc,*.mod,*.ncprog,*.target -
   </tbody>
 </table>
 
-<h2>十二、证据索引（可复核）</h2>
+
+<h2>十二、缺口盘点（按优先级排序 · 今天下午可执行性分档）</h2>
+<div class="note">
+  <b>前提（用户已明确）：</b>现场机上的 <code>Label</code> 模块<b>拿不到</b>。因此本节的“依据集”只有四类：① 仓库可读的 46 个文件（脚本/资源/StubCommands/Project.toc 等）② 15 芯接口定义 ③ SE 动作流程说明 ④ 知识库两份文档。<br>
+  <b>编写纪律：</b>不假设 <code>Label.*</code> 里的任何内容，不臆测 <code>.plc</code> 里的梯形图逻辑；“为什么需要”一律写成“<b>缺它就判断不了 X</b>”，而不是“它里面大概是 X”。<br>
+  <b>优先级：</b><span class="tag t-must">P0</span> 涉及安全/烧硬件/数据错，不确认不能动；<span class="tag t-wait">P1</span> 卡住判断但可用实测绕过；<span class="tag t-info">P2</span> 影响完善度与可维护性。
+</div>
+
+<h3>12.1 软件侧缺口（S1~S10）</h3>
+<table style="font-size:12.2px">
+  <thead><tr>
+    <th style="width:52px">编号</th><th style="width:120px">缺什么</th><th style="width:230px">为什么需要</th><th style="width:250px">没有它会卡住哪个判断</th><th style="width:110px">谁能给</th><th style="width:290px">怎么拿到（只读）</th><th style="width:96px">今天下午</th>
+  </tr></thead>
+  <tbody>
+    <tr><td><b>S1</b><br><span class="tag t-wait">P1</span></td><td><code>Label.ncprog</code>（文本）</td>
+      <td>它是 10 步时序、延时/超时/重试、报警分支、端口绑定的唯一文本载体</td>
+      <td>卡住“<b>必改 0 还是 1</b>”以及“改在哪个文件”</td><td>现场机（Windows）</td>
+      <td><code>Get-Content "&lt;LabelPath&gt;\Label.ncprog" -Encoding Default</code>（GBK），或整目录只读复制回来</td><td><span class="tag t-wait">可实测绕过</span></td></tr>
+    <tr><td><b>S2</b><br><span class="tag t-wait">P1</span></td><td><code>Label.mod</code>（参数定义）</td>
+      <td>参数名/默认值/范围（贴标位置、延时、脉宽、真空/吹气/保压、重试、超时）</td>
+      <td>卡住“这些量到底有没有可调参数、出厂值是多少”</td><td>现场机</td>
+      <td><code>Get-Content "&lt;LabelPath&gt;\Label.mod" -Encoding Default</code></td><td><span class="tag t-wait">可实测绕过</span></td></tr>
+    <tr><td><b>S3</b><br><span class="tag t-wait">P1</span></td><td><code>Label.toc</code>（模块注册）</td>
+      <td><code>Manifest</code> 决定本模块加载哪些文件、什么顺序</td>
+      <td>卡住“改了文件为什么没生效”（加载清单不含它就白改）</td><td>现场机</td>
+      <td><code>Get-Content "&lt;LabelPath&gt;\Label.toc" -Encoding Default</code></td><td><span class="tag t-wait">可实测绕过</span></td></tr>
+    <tr><td><b>S4</b><br><span class="tag t-wait">P1</span></td><td><code>Label.target</code>（触发绑定）</td>
+      <td>对外 <code>Target.*</code> 函数名决定“谁触发贴标”</td>
+      <td>卡住“贴标是任务自动、还是 M 码/按钮触发” → 决定 M 码绑定是否必需</td><td>现场机</td>
+      <td><code>Get-Content "&lt;LabelPath&gt;\Label.target" -Encoding Default</code></td><td><span class="tag t-wait">可实测绕过</span></td></tr>
+    <tr><td><b>S5</b><br><span class="tag t-must">P0</span></td><td><code>Label.plc</code>（二进制，需 PlcEditor）</td>
+      <td>输入输出点映射、定时器、互锁顺序、报警置位只在梯形图里</td>
+      <td>卡住“四个约束是否已实现”；<b>读不到就绝不能改它</b></td><td>现场机 + PlcEditor</td>
+      <td>静态只能取字符串：<code>Format-Hex</code> 看头 + <code>Select-String -Pattern '[\x20-\x7E]{4,}'</code>；逻辑要 PlcEditor 截图或 S4~S11 实测反推</td><td><span class="tag t-must">禁改，可实测</span></td></tr>
+    <tr><td><b>S6</b><br><span class="tag t-must">P0</span></td><td><code>IOMap.cfg</code></td>
+      <td>全部输入/输出点位与方向；决定 11 个信号能不能落点、会不会抢点</td>
+      <td>卡住“贴标 5 出 6 入接到哪、是否与已用点冲突”</td><td>现场机</td>
+      <td><code>Get-Content D:\Weihong\NcStudio\OEMConfig\IOMap.cfg</code>；找不到再 <code>Get-ChildItem D:\Weihong\NcStudio -Recurse -Filter IOMap.cfg</code></td><td><span class="tag t-must">必须先确认</span></td></tr>
+    <tr><td><b>S7</b><br><span class="tag t-must">P0</span></td><td><code>Tocs\Auto\Auto.plc</code></td>
+      <td>急停源（<code>EStopSource</code> 3 路）与是否参与贴标互锁；是否与 Label 抢点</td>
+      <td>卡住“贴标报警要不要进急停/禁止启动”与“改 Label 会不会与 Auto 冲突”</td><td>现场机 + PlcEditor</td>
+      <td><code>Select-String -Path ...\Tocs\Auto\Auto.plc -Pattern 'EStop|Label|Gw' -Encoding Default</code></td><td><span class="tag t-must">必须先确认</span></td></tr>
+    <tr><td><b>S8</b><br><span class="tag t-info">P2</span></td><td><code>OEMConfig\Tocs.lua</code></td>
+      <td>模块覆盖关系（哪些模块走 <code>OEMConfig\Tocs\</code>，哪些走程序目录）</td>
+      <td>卡住“同名模块到底加载哪一份”</td><td>现场机</td>
+      <td><code>Get-Content D:\Weihong\NcStudio\OEMConfig\Tocs.lua</code></td><td><span class="tag t-wait">可实测绕过</span></td></tr>
+    <tr><td><b>S9</b><br><span class="tag t-wait">P1</span></td><td><code>Mod.ArrangeType</code> 当前取值</td>
+      <td>决定整料是气缸还是吸盘（0/1），与机构必须一致</td>
+      <td>卡住“整料动作不对是参数错还是逻辑错”</td><td>现场机 / 现场工程师</td>
+      <td>参数界面截图；或 <code>Get-ChildItem D:\Weihong\NcStudio\ActiveConfig -Recurse -Include *.param,*.lua | Select-String 'ArrangeType'</code></td><td><span class="tag t-wait">可按默认试</span></td></tr>
+    <tr><td><b>S10</b><br><span class="tag t-must">P0</span></td><td><b>端口绑定归属</b>：贴标是否已自带 YA~YE 的 Y 点（是否与 <code>Vacuo</code>/<code>Blow1</code> 抢同一个点）</td>
+      <td>若两个模块驱动同一 Y 点会互相打断，表现为“真空时有时无、吹气乱喷”</td>
+      <td>卡住“<b>YE 用 Vacuo 还是用 Label 自带点</b>”这个决定，也卡住主表 12/13 行的判定</td><td>现场机</td>
+      <td>① <code>Select-String -Path ...\IOMap.cfg -Pattern '#LD21E\.Y|#EX31A\.Y'</code> 列全部 Y 点归属；② 在 <code>Label.ncprog</code> 里搜 <code>Port|Output|Y0|Y1</code></td><td><span class="tag t-must">必须先确认</span></td></tr>
+  </tbody>
+</table>
+
+<h3>12.2 硬件侧缺口（H1~H10）</h3>
+<table style="font-size:12.2px">
+  <thead><tr>
+    <th style="width:52px">编号</th><th style="width:130px">缺什么</th><th style="width:230px">为什么需要</th><th style="width:250px">没有它会卡住哪个判断</th><th style="width:110px">谁能给</th><th style="width:290px">怎么拿到</th><th style="width:96px">今天下午</th>
+  </tr></thead>
+  <tbody>
+    <tr><td><b>H1</b><br><span class="tag t-must">P0</span></td><td>输出公共端极性（Y 点高有效还是低有效）</td>
+      <td>决定 IOMap 里输出点要不要取反；接反会“该动的不动、不该动的动”</td>
+      <td>卡住“S4 单点动第一次通电是否安全”</td><td>电气/打印机厂商</td>
+      <td>万用表量 CNC 输出公共端对 24V/0V；+ 打印机说明书对应页<br><i>口述即可：公共端接 24V 还是 0V</i></td><td><span class="tag t-must">必须先确认</span></td></tr>
+    <tr><td><b>H2</b><br><span class="tag t-must">P0</span></td><td>阀线圈电流 / 是否需中间继电器</td>
+      <td>CNC 输出点带载能力有限，直驱双头电磁阀可能烧输出板</td>
+      <td>卡住“能不能直接把 YA/YB/YC 接到 CNC 输出”</td><td>打印机厂商 / 电气</td>
+      <td>阀铭牌照片（电压/功率/电流）+ CNC 输出点规格（手册）<br><i>截图或口述</i></td><td><span class="tag t-must">必须先确认</span></td></tr>
+    <tr><td><b>H3</b><br><span class="tag t-must">P0</span></td><td>X2~X7 的 NPN/PNP 与常开/常闭</td>
+      <td>决定输入点要不要取反；读反会导致“到位判反”，直接撞机</td>
+      <td>卡住 S5 输入校验与 S7 顺序互锁的结论是否可信</td><td>打印机厂商 / 电气</td>
+      <td>传感器铭牌照片（NPN/PNP、NO/NC、三线颜色）+ 万用表实测（遮挡时对 0V 通断）</td><td><span class="tag t-must">必须先确认</span></td></tr>
+    <tr><td><b>H4</b><br><span class="tag t-must">P0</span></td><td>CNC 输入点是否兼容 NPN（漏型）</td>
+      <td>第 13 路已明确是 NPN 标签检测器；不兼容则 X7 恒为 1 或恒为 0</td>
+      <td>卡住“X7 到底能不能用”，进而卡住双向报警是否可做</td><td>电气 / 维宏技术支持</td>
+      <td>查 LD21E/EX31A 输入规格（手册对应页截图）；或实测：接一个 NPN 传感器看输入点是否翻转</td><td><span class="tag t-must">必须先确认</span></td></tr>
+    <tr><td><b>H5</b><br><span class="tag t-wait">P1</span></td><td>真空度要求（YE 标板吸气）</td>
+      <td>决定吸附是否足够、要不要加压力开关回读</td>
+      <td>卡住“标签吸附不住是真空不够还是时序不对”</td><td>打印机厂商 / 工艺</td>
+      <td>工艺卡或厂商口述（-kPa 数值）；有压力表则拍照读数</td><td><span class="tag t-wait">可按默认试</span></td></tr>
+    <tr><td><b>H6</b><br><span class="tag t-wait">P1</span></td><td>剥标吹气气压（YD）</td>
+      <td>气压不足标签不脱、过大吹飞标签</td>
+      <td>卡住“标签没贴上/被吹跑”的归因</td><td>工艺 / 现场</td>
+      <td>现场气压表读数截图 + 厂商推荐值（口述）</td><td><span class="tag t-wait">可按默认试</span></td></tr>
+    <tr><td><b>H7</b><br><span class="tag t-wait">P1</span></td><td>保压时间（步 6）</td>
+      <td>流程写明“不需要时延时值设 0”，说明这是工艺可调量</td>
+      <td>卡住“标签贴不牢是保压不够还是胶的问题”</td><td>工艺</td>
+      <td>工艺卡 / 厂商推荐值（口述）；现场可 0 / 200 / 500ms 各试一张</td><td><span class="tag t-wait">可按默认试</span></td></tr>
+    <tr><td><b>H8</b><br><span class="tag t-wait">P1</span></td><td>旋转 90° 到位公差 / 贴标位置允许偏差</td>
+      <td>验收判据必须有数值，否则“贴偏了”无法判定合格</td>
+      <td>卡住第十一节验收 A/B 场景的“通过/不通过”</td><td>工艺 / 客户</td>
+      <td>口述一个数值（如 ±1mm / ±2mm）即可，写入验收表</td><td><span class="tag t-wait">可按默认试</span></td></tr>
+    <tr><td><b>H9</b><br><span class="tag t-wait">P1</span></td><td>标签纸规格（宽×高/间距/每卷张数/内容字段）</td>
+      <td>决定 <code>LabelWidth/Height</code> 与 .frx 模板；错则排版乱</td>
+      <td>卡住“打印出来的标签尺寸对不对”</td><td>客户 / 耗材供应商</td>
+      <td>标签卷实物照片 + 卡尺量宽高；内容字段列表（口述或拆单软件截图）</td><td><span class="tag t-wait">可按默认试</span></td></tr>
+    <tr><td><b>H10</b><br><span class="tag t-wait">P1</span></td><td><b>出标触发方式与出标完成反馈</b></td>
+      <td>15 芯里第 11/12 针为“无”，<b>没有留触发专线与完成专线</b>；流程第 1 步只写“数据发送（下发即打印）”</td>
+      <td>卡住“出标到底靠通讯还是靠 I/O 触发”；以及“出标完成能不能只靠 X7 判”</td><td>打印机厂商</td>
+      <td>要厂商一句话确认三点：① 是否需独立触发线 ② 靠什么信号出标 ③ 出标完成有无独立回读（若只有 X7 可接受否）<br><i>口述/邮件即可</i></td><td><span class="tag t-wait">可按默认试</span></td></tr>
+  </tbody>
+</table>
+
+<h3>12.3 现场确认缺口（F1~F5）</h3>
+<table style="font-size:12.2px">
+  <thead><tr>
+    <th style="width:52px">编号</th><th style="width:130px">缺什么</th><th style="width:230px">为什么需要</th><th style="width:250px">没有它会卡住哪个判断</th><th style="width:110px">谁能给</th><th style="width:290px">怎么拿到（只读）</th><th style="width:96px">今天下午</th>
+  </tr></thead>
+  <tbody>
+    <tr><td><b>F1</b><br><span class="tag t-must">P0</span></td><td>重装后的<b>实际版本与控制器</b>是否仍为 15.570.429 / LD21E+EX31A</td>
+      <td>知识库与全部结论都基于这两个前提；重装常伴随版本变化</td>
+      <td>卡住“<b>本清单所有结论是否还成立</b>”</td><td>现场机</td>
+      <td><code>Get-Content "C:\Program Files\Weihong\NcStudio\Bin\App.cfg" | Select-String 'Version|Setup'</code><br><code>Get-Content "C:\Program Files\Weihong\NcStudio\Version.ini"</code></td><td><span class="tag t-must">必须先确认</span></td></tr>
+    <tr><td><b>F2</b><br><span class="tag t-must">P0</span></td><td><code>OEMConfig</code> 下是否有<b>同名 Label 副本</b>覆盖程序目录</td>
+      <td>覆盖关系决定实际加载哪一份；读错版本会得出错误结论</td>
+      <td>卡住“改哪份文件才生效”</td><td>现场机</td>
+      <td><code>Get-ChildItem C:\,D:\ -Recurse -Directory -Filter Label -ErrorAction SilentlyContinue | Select FullName,LastWriteTime</code></td><td><span class="tag t-must">必须先确认</span></td></tr>
+    <tr><td><b>F3</b><br><span class="tag t-must">P0</span></td><td>急停/断电后，贴标头停在下压位时<b>是否要求强制退回</b></td>
+      <td>YC/YB 是双电控阀、<b>断电保持位置</b>（无弹簧复位）；停在下压位会压着板/挡上料</td>
+      <td>卡住“急停逻辑要不要加一路强制 YB”，也卡住安全性验收</td><td>客户工艺 / 设备负责人</td>
+      <td>现场负责人一句话确认：断电后要不要自动退回？<b>口述即可</b>（并记录在知识库）</td><td><span class="tag t-must">必须先确认</span></td></tr>
+    <tr><td><b>F4</b><br><span class="tag t-info">P2</span></td><td>面板 K4/K5 是否真的空闲</td>
+      <td>知识库记录 K4/K5 为 <code>nil</code>；现场面板可能有物理按键差异</td>
+      <td>卡住“调试期点动按钮能不能放 K4/K5”</td><td>现场机</td>
+      <td>面板拍照 + 点 K4/K5 看是否无动作</td><td><span class="tag t-wait">可实测</span></td></tr>
+    <tr><td><b>F5</b><br><span class="tag t-info">P2</span></td><td>现场是否<b>双工位</b>（决定 <code>Cs_*</code> 整套参数用不用）</td>
+      <td>双工位整套位置/延时/PLC 信号都围绕 2 工位设计</td>
+      <td>卡住主表第 9 行与 <code>Plc.Gw*</code> 信号组是否相关</td><td>客户 / 现场</td>
+      <td>现场口述 + 界面截图（工位切换键是否可用）</td><td><span class="tag t-wait">可实测</span></td></tr>
+  </tbody>
+</table>
+
+<h3>12.4 归档流程缺口（A1~A4）</h3>
+<table style="font-size:12.2px">
+  <thead><tr>
+    <th style="width:52px">编号</th><th style="width:150px">缺什么</th><th style="width:250px">为什么需要</th><th style="width:250px">不做会怎样</th><th style="width:110px">谁来做</th><th style="width:250px">怎么落地</th><th style="width:96px">优先级</th>
+  </tr></thead>
+  <tbody>
+    <tr><td><b>A1</b></td><td>“软件自带、定制要参考”的模块该放哪</td>
+      <td>现在放 <code>01_安装源</code> 等于永久不入库（该目录被 gitignore），本次就是因此丢失</td>
+      <td>下次重装再次丢，全部结论需重做一遍</td><td>本团队</td>
+      <td>约定：<code>05_知识库\&lt;日期&gt;_&lt;模块名&gt;\</code>（文本类模块直接放）；安装包才进 <code>01_安装源</code></td><td><span class="tag t-must">P0</span></td></tr>
+    <tr><td><b>A2</b></td><td><code>.gitignore</code> 是否需放行文本类模块文件</td>
+      <td>保证 <code>.ncprog/.mod/.toc/.target/.plc</code> 能入库（体量都很小）</td>
+      <td>即使放对目录也可能被通配规则挡掉</td><td>本团队</td>
+      <td>在 <code>05_知识库</code> 下不受现有规则影响，可先不动 gitignore；若确要入库 <code>01_安装源</code> 里的个别文本，再加 <code>!/01_安装源/**/*.ncprog</code> 一类白名单（改前需确认）</td><td><span class="tag t-wait">P1</span></td></tr>
+    <tr><td><b>A3</b></td><td><code>catalog.csv</code> 登记口径</td>
+      <td>台账是唯一索引，不登记就等于不存在</td>
+      <td>检索不到，重复劳动</td><td>本团队</td>
+      <td>类型填“知识库/模块留档”，备注写明“现场机路径 + 版本 + 是否 OEM 覆盖”</td><td><span class="tag t-wait">P1</span></td></tr>
+    <tr><td><b>A4</b></td><td>重装后的<b>核对清单</b></td>
+      <td>每次重装都应核对“现场定制文件是否还在”</td>
+      <td>定制静默丢失，直到客户投诉才发现</td><td>本团队</td>
+      <td>建议在 <code>05_知识库</code> 建《重装后核对清单.md》：列出 12 个定制文件 + Label 模块 + IOMap/Auto.plc/StubCommands 等</td><td><span class="tag t-wait">P1</span></td></tr>
+  </tbody>
+</table>
+
+<h3>12.5 分档：今天下午能不能绕过</h3>
+<table>
+  <caption>分档口径：<b>档一</b>=不确认也能先干，错了只是效果差、可回退；<b>档二</b>=不确认就动手可能撞机/烧板/误判，或会让改动扩散。</caption>
+  <thead><tr><th style="width:130px">档位</th><th style="width:330px">包含缺口</th><th>今天下午怎么处理</th></tr></thead>
+  <tbody>
+    <tr><td><b>档一<br>可先按默认值试</b></td>
+      <td>S1 S2 S3 S4 S8 S9 · H5 H6 H7 H8 H9 H10 · F4 F5</td>
+      <td>不必等资料：按现网默认值直接跑 S4 单点动 → S5 输入校验 → S9 空跑 → S10 实贴，<b>用实测反推 S1/S2/S5 里的未知量</b>；参数类（S9、H5~H9）错了可现场回调，不影响安全。<br><b>合计 14 项</b>（S 组 6 + H 组 6 + F 组 2）。</td></tr>
+    <tr><td><b>另立<br>归档流程</b></td>
+      <td>A1 A2 A3 A4</td>
+      <td>不影响今天调试，但<b>不修则下次重装再丢一遍</b>（本次就是这么丢的）。建议本周内落地：A1 定目录、A3 登记台账、A4 建重装核对清单。</td></tr>
+    <tr><td><b>档二<br>必须先确认，否则不能动</b></td>
+      <td><b>S5 S6 S7 S10</b> · <b>H1 H2 H3 H4</b> · <b>F1 F2 F3</b></td>
+      <td>这 11 项里，<b>H1~H4</b> 决定“接线/取反对不对”（接反=撞机或烧输出）；<b>S6/S10</b> 决定“点位落到哪、会不会抢 Vacuo/Blow1”；<b>S5/S7</b> 决定“能不能碰 PLC”；<b>F1/F2</b> 决定“结论还成不成立、读的是不是那一份”；<b>F3</b> 是安全项（断电保持位置）。<br>处理办法：H1~H4 今天必须拿到厂商/电气一句话或一张铭牌照；S6/F2 用一条命令就能读；F1 两条命令；F3 现场负责人一句话。</td></tr>
+  </tbody>
+</table>
+
+<h3>12.6 今天下午的最短可行路径（只能做三件事时）</h3>
+<ol>
+  <li><b>一条命令定版本与副本</b>：<code>App.cfg</code> 版本 + 全盘搜 <code>Label</code> 目录 → 解决 F1/F2。</li>
+  <li><b>读一次 IOMap.cfg 全表</b> → 解决 S6 与 S10 的一半（能看出 Y 点占用；若 <code>Label</code> 自带输出，会体现在点位命名/注释上）。</li>
+  <li><b>问厂商三句话</b>：输出公共端极性、阀线圈电流要不要中间继电器、X2~X7 是 NPN 还是 PNP/常开常闭 → 解决 H1~H4。</li>
+</ol>
+<p style="color:var(--sub);font-size:12.8px">做完这三件，档二里只剩 S5/S7/S10/F3；“S5/S7 可暂时不碰 PLC”“S10 靠实测确认”“F3 现场一句话”，<b>下午就能安全开始调试</b>。其余 15 项可以在调试过程中边做边补。</p>
+
+<h2>十三、证据索引（可复核）</h2>
 <div class="kv">
   <b>脚本层</b><span><code>02_交付件\20261218_客户机补丁包\files\C\UI\ScriptCommands.lua</code>（2419 行，GBK 无 BOM）· <code>...\UI\UserScriptCommands.lua</code>（100 行）· <code>...\UI\Scripts\Scripts.lua</code>（2367 行）· <code>...\Bin\Boot.lua</code>（210 行）· <code>...\Tocs\Project\Project.toc</code>（521 行）· <code>...\Tocs\{CylinderMagazine,User}\CylinderMagazine.ncprog</code></span>
   <b>配置层</b><span><code>...\files\D\OEMConfig\StubCommands.zua</code>（72 行）· <code>03_定制与补丁\历史补丁\20261217_现场补丁\StubCommands.zua</code>（同内容）· <b>IOMap.cfg / Auto.plc / App.cfg / Connection.cfg / Tocs.lua / MultiTaskManageConfig.lua 仓库内不存在</b>（<code>git log --all --name-only</code> 亦无）</span>
@@ -1075,7 +1261,7 @@ Get-ChildItem &lt;LabelPath&gt;\Label.* -Include *.toc,*.mod,*.ncprog,*.target -
 
 <div class="foot">
   本清单为只读检查结果，未修改 NcStudioRepo 与 WH 中任何既有文件；本文件为新增文档，位于 <code>/workspace/WH-xdj3juae/docs/20261223_贴标功能差异对照清单.html</code>。<br>
-  打印机侧硬件资料已于 2026-12-23 补入（第二节），主表第 4 列已按 15 芯接口与 10 步流程回填，新增 24~32 行覆盖 9 个“软件侧确无实现”的信号与约束。<b>当前唯一的分叉点是“10 步时序在不在 Auto.plc 里”</b>：在 → 必改 0（只做点位映射）；不在 → 必改 1（Auto.plc 新增时序，含 X2 顺序互锁、YC/YB 双电控互斥、X7 双向超时报警、保压延时参数）。<b>今天下午按第十节 S0→S12 顺序执行</b>，S0 先定主控，S7/S11 两步是判定“必改”的关键证据。
+  打印机侧硬件资料已于 2026-12-23 补入（第二节），主表第 4 列已按 15 芯接口与 10 步流程回填，新增 24~32 行覆盖 9 个“软件侧确无实现”的信号与约束。<b>当前唯一的分叉点是“10 步时序在不在 Auto.plc 里”</b>：在 → 必改 0（只做点位映射）；不在 → 必改 1（Auto.plc 新增时序，含 X2 顺序互锁、YC/YB 双电控互斥、X7 双向超时报警、保压延时参数）。<b>现场机 Label 模块已确认拿不到</b>，故本清单的全部依据仅为：仓库 46 个可读文件 + 15 芯接口定义 + SE 动作流程 + 知识库两份文档；未对缺失文件内容与 <code>.plc</code> 梯形图做任何假设。缺失项统一收口在<b>第十二节缺口盘点（29 项）</b>，并分为“可先按默认值试（14 项）”与“必须先确认否则不能动（11 项）”两档，另有归档流程 4 项；今天下午按第十节 S0→S12 执行，其中档二里 H1~H4、S6/S10、F1~F3 建议先各花一句话/一条命令拿到。
 </div>
 
 </div>
